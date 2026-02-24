@@ -1,10 +1,11 @@
 # CG 2025/2026
 
 ## Group T0xG0y
-| Name             | Number    | E-Mail             |
-| ---------------- | --------- | ------------------ |
-| John Doe         | 201901010 | ...                |
-| Jane Doe         | 201901011 | ...                |
+| Name                            | Number    | E-Mail             |
+| --------------------------------| --------- | ------------------ |
+| Maria Ferreira de Jesus         | 202306762 | up202306762@up.pt  |
+| Hugo Ramalhão Azevedo           | 202305965 | up202305965@up.pt  |
+| Eduardo Domingues de Brito      | 202305711 | up202305711@up.pt. |
 
 ----
 
