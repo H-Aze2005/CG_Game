@@ -1,5 +1,6 @@
 import { CGFscene, CGFcamera, CGFaxis } from "../lib/CGF.js";
 import { MyTangram } from "./MyTangram.js";
+import { MyUnitCube } from "./MyUnitCube.js";
 
 /**
  * MyScene
@@ -26,6 +27,7 @@ export class MyScene extends CGFscene {
     //Initialize scene objects
     this.axis = new CGFaxis(this);
     this.tangram = new MyTangram(this);
+    this.unitCube = new MyUnitCube(this);
 
     //Objects connected to MyInterface
     this.displayAxis = true;
@@ -90,8 +92,32 @@ export class MyScene extends CGFscene {
     this.multMatrix(sca);
 
     // ---- BEGIN Primitive drawing section
+    const degToRad = Math.PI / 180.0;
 
+    this.pushMatrix();
+
+    // Place tangram+base set parallel to XZ plane
+    this.rotate(-90 * degToRad, 1, 0, 0);
+
+    // Move set so the base upper-left vertex is at (0,0,0)
+    this.translate(4.5, -4.0, 3.0);
+
+    // Cube base/frame behind tangram (bounding box approx.: x[-4,4], y[-4,3])
+    this.pushMatrix();
+    this.translate(0.0, -0.5, 0.0);
+    this.translate(0.0, 0.0, -0.1);
+    this.scale(9.0, 9.0, 0.2);
+    this.setAmbient(0.25, 0.25, 0.25, 1.0);
+    this.setDiffuse(0.0, 0.3, 0.8, 1.0);
+    this.setSpecular(0.1, 0.1, 0.1, 1.0);
+    this.setShininess(10.0);
+    this.unitCube.display();
+    this.popMatrix();
+
+    // Tangram (reactivated)
     this.tangram.display();
+
+    this.popMatrix();
 
     // ---- END Primitive drawing section
   } 
