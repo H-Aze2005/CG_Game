@@ -63,7 +63,8 @@ export class MyTangram extends CGFobject {
         // Yellow parallelogram: top-left (0,-2), top-right (2,-2), bottom-left (1,-3), bottom-right (3,-3)
         this.scene.pushMatrix();
         this.scene.translate(0.0, -1.0, 0.0);
-        this.scene.scale(1, -1, 1);
+        //this.scene.scale(1, -1, 1);
+        this.scene.rotate(180 * deg, 1, 0, 0);
         this.scene.setDiffuse(1.0, 1.0, 0.0, 1.0);
         this.parallelogram.display();
         this.scene.popMatrix();
