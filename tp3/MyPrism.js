@@ -25,6 +25,7 @@ export class MyPrism extends CGFobject {
 
         let ang = 0;
         let alphaAng = 2 * Math.PI / this.slices;
+        let stackHeight = 1 / this.stacks;
 
         for (let j = 0; j < this.stacks; j++) {
 
@@ -35,11 +36,11 @@ export class MyPrism extends CGFobject {
                 let caa = Math.cos(ang + alphaAng);
 
                 // push vertices of the two triangles that form the face of the prism
-                this.vertices.push(ca, -sa, j);
-                this.vertices.push(ca, -sa, j + 1);
-                this.vertices.push(caa, -saa, j);
-                this.vertices.push(caa, -saa, j + 1);
-                
+                this.vertices.push(ca, -sa, j * stackHeight);
+                this.vertices.push(ca, -sa, (j + 1) * stackHeight);
+                this.vertices.push(caa, -saa, j * stackHeight);
+                this.vertices.push(caa, -saa, (j + 1) * stackHeight);
+
                 var normal = [];
                 
                 // normalization

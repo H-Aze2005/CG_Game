@@ -25,15 +25,16 @@ export class MyCylinder extends CGFobject {
 
         let ang = 0;
         let alphaAng = 2 * Math.PI / this.slices;
+        let stackHeight = 1 / this.stacks;
 
         for (let j = 0; j < this.stacks; j++) {
 
             for (let i = 0; i < this.slices; i++) {
 
                 console.log("curr j: " + j);
-                this.vertices.push(Math.cos(ang), -Math.sin(ang), j);
-                this.vertices.push(Math.cos(ang), -Math.sin(ang), j + 1);
-                
+                this.vertices.push(Math.cos(ang), -Math.sin(ang), j * stackHeight);
+                this.vertices.push(Math.cos(ang), -Math.sin(ang), (j + 1) * stackHeight);
+
                 let ind0 = (i * 2) ;
                 let ind1 = (i * 2 + 1);
                 let ind2 = (i * 2 + 2) % (this.slices * 2);
