@@ -1,5 +1,5 @@
 import { CGFscene, CGFcamera, CGFaxis } from "../lib/CGF.js";
-import { MyHaystack } from "./MyHaystack.js";
+import { MyHaystack } from "./objects/MyHaystack.js";
 import { MySkyDome } from "./objects/MySkyDome.js";
 import { MyCloudLayer } from "./objects/MyCloudLayer.js";
 import { MyGround } from "./MyGround.js";
