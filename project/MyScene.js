@@ -1,4 +1,5 @@
 import { CGFscene, CGFcamera, CGFaxis } from "../lib/CGF.js";
+import { MyHaystack } from "./MyHaystack.js";
 import { MySkyDome } from "./objects/MySkyDome.js";
 import { MyCloudLayer } from "./objects/MyCloudLayer.js";
 import { MyGround } from "./MyGround.js";
@@ -14,6 +15,7 @@ export class MyScene extends CGFscene {
 
     this.initCameras();
     this.initLights();
+    this.enableTextures(true);
 
     this.gl.clearColor(0.0, 0.0, 0.0, 1.0);
 
@@ -26,12 +28,15 @@ export class MyScene extends CGFscene {
 
     // Scene objects
     this.axis = new CGFaxis(this);
+
+    this.haystack = new MyHaystack(this);
     this.skyDome = new MySkyDome(this);
     this.cloudLayer = new MyCloudLayer(this);
     this.ground = new MyGround(this, 400, 256, 48, this.seed);
 
     // GUI-controlled flags
     this.displayAxis = false;
+    this.displayNormals = false;
     this.displayClouds = true;
 
     // Enable update() callback at ~20 fps
@@ -101,5 +106,11 @@ export class MyScene extends CGFscene {
     this.setDefaultAppearance();
 
     if (this.displayAxis) this.axis.display();
+    if (this.displayNormals)
+        this.haystack.enableNormalViz();
+    else
+        this.haystack.disableNormalViz();
+
+    this.haystack.display();
   }
 }
