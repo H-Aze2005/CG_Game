@@ -16,23 +16,37 @@ export class MyHaystack extends CGFobject {
         this.radius = radius ?? 1;
         this.slices = 4;
 
-        this.initMaterials();
+        this.initHayMaterials();
+        this.initStrapMaterials();
 
         this.sides = new MyHaystackSides(scene, this);
-        this.caps = new MyHaystackCaps(scene, this);
+        this.caps  = new MyHaystackCaps(scene, this);
+
+        const h = this.height;
+        const strapWidth = h * 0.08;
+        const s1c = h / 3, s2c = 2 * h / 3;
+        this.s1min = Math.max(0, s1c - strapWidth / 2);
+        this.s1max = Math.min(h, s1c + strapWidth / 2);
+        this.s2min = Math.max(0, s2c - strapWidth / 2);
+        this.s2max = Math.min(h, s2c + strapWidth / 2);
+
+        this.straps = [
+            new MyHaystackStrap(scene, this, s1c),
+            new MyHaystackStrap(scene, this, s2c),
+        ];
     }
 
-    initMaterials() {
-        this.texAlbedo    = new CGFtexture(this.scene, 'textures/haystack/haystack-albedo.png');
-        this.texHeight    = new CGFtexture(this.scene, 'textures/haystack/haystack-height.png');
-        this.texNormal    = new CGFtexture(this.scene, 'textures/haystack/haystack1_Normal-dx.png');
-        this.texRoughness = new CGFtexture(this.scene, 'textures/haystack/haystack1-roughness.png');
-        this.texAO        = new CGFtexture(this.scene, 'textures/haystack/haystack1-ao.png');
-        this.texMetallic  = new CGFtexture(this.scene, 'textures/haystack/haystack1-metal.png');
+    initHayMaterials() {
+        this.texAlbedo    = new CGFtexture(this.scene, 'textures/haystack/haystack_albedo.png');
+        this.texHeight    = new CGFtexture(this.scene, 'textures/haystack/haystack_height.png');
+        this.texNormal    = new CGFtexture(this.scene, 'textures/haystack/haystack_Normal-dx.png');
+        this.texRoughness = new CGFtexture(this.scene, 'textures/haystack/haystack_roughness.png');
+        this.texAO        = new CGFtexture(this.scene, 'textures/haystack/haystack_ao.png');
+        this.texMetallic  = new CGFtexture(this.scene, 'textures/haystack/haystack_metal.png');
 
         this.haystackMat = new CGFappearance(this.scene);
         this.haystackMat.setAmbient(1, 1, 1, 1);
-        this.haystackMat.setDiffuse(0.9, 0.9, 0.9, 1);
+        this.haystackMat.setDiffuse(1, 1, 1, 1);
         this.haystackMat.setSpecular(1, 1, 1, 1);
         this.haystackMat.setShininess(10.0);
         this.haystackMat.setTexture(this.texAlbedo);
@@ -45,10 +59,34 @@ export class MyHaystack extends CGFobject {
         );
     }
 
+    initStrapMaterials() {
+        this.strapTexAlbedo    = new CGFtexture(this.scene, 'textures/haystack/strap_albedo.png');
+        this.strapTexHeight    = new CGFtexture(this.scene, 'textures/haystack/strap_height.png');
+        this.strapTexNormal    = new CGFtexture(this.scene, 'textures/haystack/strap_normal-ogl.png');
+        this.strapTexRoughness = new CGFtexture(this.scene, 'textures/haystack/strap_roughness.png');
+        this.strapTexAO        = new CGFtexture(this.scene, 'textures/haystack/strap_ao.png');
+        this.strapTexMetallic  = new CGFtexture(this.scene, 'textures/haystack/strap_metallic.png');
+
+        this.haystackStrapMat = new CGFappearance(this.scene);
+        this.haystackStrapMat.setAmbient(1, 1, 1, 1);
+        this.haystackStrapMat.setDiffuse(1, 1, 1, 1);
+        this.haystackStrapMat.setSpecular(1, 1, 1, 1);
+        this.haystackStrapMat.setShininess(10.0);
+        this.haystackStrapMat.setTexture(this.strapTexAlbedo);
+        this.haystackStrapMat.setTextureWrap('REPEAT', 'REPEAT');
+
+        this.haystackStrapShader = new CGFshader(
+            this.scene.gl,
+            'shaders/haystack/haystack_strap.vert',
+            'shaders/haystack/haystack_strap.frag'
+        );
+    }
+
     display() {
         this.scene.pushMatrix();
         this.scene.translate(this.posX, this.posY, this.posZ);
 
+        // --- Hay ---
         this.scene.setActiveShader(this.haystackShader);
 
         this.texAlbedo   .bind(0);
@@ -66,11 +104,36 @@ export class MyHaystack extends CGFobject {
             uAOMap:        4,
             uMetallicMap:  5,
             uHeightScale:  0.15,
-            uLightDir: [0.6, 1.0, 0.8] // to adjust according to the scene's light direction
+            uLightDir: [0.6, 1.0, 0.8],
+            s1max: this.s1max, s1min: this.s1min,
+            s2max: this.s2max, s2min: this.s2min
         });
 
         this.sides.display();
         this.caps.display();
+
+        // --- Straps ---
+        this.scene.setActiveShader(this.haystackStrapShader);
+
+        this.strapTexAlbedo   .bind(0);
+        this.strapTexHeight   .bind(1);
+        this.strapTexNormal   .bind(2);
+        this.strapTexRoughness.bind(3);
+        this.strapTexAO       .bind(4);
+        this.strapTexMetallic .bind(5);
+
+        this.haystackStrapShader.setUniformsValues({
+            uSampler:      0,
+            uHeightMap:    1,
+            uNormalMap:    2,
+            uRoughnessMap: 3,
+            uAOMap:        4,
+            uMetallicMap:  5,
+            uHeightScale:  0.05,
+            uLightDir: [0.6, 1.0, 0.8]
+        });
+
+        for (const strap of this.straps) strap.display();
 
         this.scene.setActiveShader(this.scene.defaultShader);
         this.scene.popMatrix();
@@ -78,6 +141,74 @@ export class MyHaystack extends CGFobject {
 
     enableNormalViz()  { this.sides.enableNormalViz();  this.caps.enableNormalViz();  }
     disableNormalViz() { this.sides.disableNormalViz(); this.caps.disableNormalViz(); }
+}
+
+export class MyHaystackStrap extends CGFobject {
+    constructor(scene, parent, zCenter) {
+        super(scene);
+        this.parent  = parent;
+        this.slices  = parent.slices;
+        this.radius  = parent.radius * 1.01;
+        this.zCenter = zCenter;
+        this.width   = parent.height * 0.08;
+        this.columns = 16;
+        this.initBuffers();
+    }
+
+    initBuffers() {
+        this.vertices  = [];
+        this.indices   = [];
+        this.normals   = [];
+        this.texCoords = [];
+        
+        const { slices, radius, width } = this;
+        const zBot = this.zCenter - width / 2;
+        const zTop = this.zCenter + width / 2;
+
+        const delta = (Math.PI * 2) / slices;
+        for (let face = 0; face < slices; face++) {
+            const angle = face * delta;
+            const next = angle + delta;
+
+            const nx1 = Math.cos(angle), ny1 = -Math.sin(angle);
+            const tx1 = -ny1, ty1 = nx1;
+            const nx2 = Math.cos(next), ny2 = -Math.sin(next);
+            const tx2 = -ny2, ty2 = nx2;
+
+            const base = this.vertices.length / 3;
+
+            this.vertices.push(nx1 * radius + tx1 * radius,
+                               ny1 * radius + ty1 * radius, zBot);
+            this.normals.push(nx1, ny1, 0);
+            this.texCoords.push( face / slices, 0 );
+
+            this.vertices.push(nx1 * radius + tx1 * radius,
+                               ny1 * radius + ty1 * radius, zTop);
+            this.normals.push(nx1, ny1, 0);
+            this.texCoords.push( face / slices, 1 );
+
+            this.vertices.push(nx2 * radius + tx2 * radius,
+                               ny2 * radius + ty2 * radius, zBot);
+            this.normals.push(nx2, ny2, 0);
+            this.texCoords.push( (face + 1) / slices, 0 );
+
+            this.vertices.push(nx2 * radius + tx2 * radius,
+                               ny2 * radius + ty2 * radius, zTop);
+            this.normals.push(nx2, ny2, 0);
+            this.texCoords.push( (face + 1) / slices, 1 );
+
+            this.indices.push(base + 0, base + 1, base + 2);
+            this.indices.push(base + 1, base + 3, base + 2);
+        }
+
+        this.primitiveType = this.scene.gl.TRIANGLES;
+        this.initGLBuffers();
+    }
+
+    display() {
+        if (this.parent?.haystackStrapMat) this.parent.haystackStrapMat.apply();
+        super.display();
+    }
 }
 
 export class MyHaystackSides extends CGFobject {
