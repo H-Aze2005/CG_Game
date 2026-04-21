@@ -1,4 +1,5 @@
 import { CGFscene, CGFcamera, CGFaxis } from "../lib/CGF.js";
+import { MySky } from "./MySky.js";
 
 /**
  * MyScene
@@ -24,6 +25,7 @@ export class MyScene extends CGFscene {
 
     // Initialize scene objects
     this.axis = new CGFaxis(this);
+    this.sky = new MySky(this, 25, 25, 50);
 
     // Objects connected to MyInterface
     this.displayAxis = true;
@@ -45,9 +47,9 @@ export class MyScene extends CGFscene {
     );
   }
   setDefaultAppearance() {
-    this.setAmbient(0.2, 0.4, 0.8, 1.0);
-    this.setDiffuse(0.2, 0.4, 0.8, 1.0);
-    this.setSpecular(0.2, 0.4, 0.8, 1.0);
+    this.setAmbient(0.5, 0.5, 0.5, 1.0);
+    this.setDiffuse(0.5, 0.5, 0.5, 1.0);
+    this.setSpecular(0.5, 0.5, 0.5, 1.0);
     this.setShininess(10.0);
   }
   display() {
@@ -88,7 +90,9 @@ export class MyScene extends CGFscene {
     this.multMatrix(sca);
 
     // ---- BEGIN Primitive drawing section
-
+    this.enableTextures(true);
+    this.sky.display();
+    this.enableTextures(false);
 
     // ---- END Primitive drawing section
   } 
