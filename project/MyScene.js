@@ -1,6 +1,5 @@
 import { CGFscene, CGFcamera, CGFaxis } from "../lib/CGF.js";
 import { MySkyDome } from "./objects/MySkyDome.js";
-import { MySun } from "./objects/MySun.js";
 import { MyCloudLayer } from "./objects/MyCloudLayer.js";
 
 export class MyScene extends CGFscene {
@@ -25,7 +24,6 @@ export class MyScene extends CGFscene {
     // Scene objects
     this.axis = new CGFaxis(this);
     this.skyDome = new MySkyDome(this);
-    this.sun = new MySun(this);
     this.cloudLayer = new MyCloudLayer(this);
 
     // GUI-controlled flags
@@ -38,7 +36,7 @@ export class MyScene extends CGFscene {
 
   initLights() {
     // Directional sun light (w=0 → directional, not positional)
-    this.lights[0].setPosition(1.0, 0.5, 0.2, 0.0);
+    this.lights[0].setPosition(0.40, 0.56, -0.72, 0.0);
     this.lights[0].setDiffuse(1.0, 0.95, 0.85, 1.0);
     this.lights[0].setAmbient(0.3, 0.3, 0.35, 1.0);
     this.lights[0].setSpecular(0.5, 0.5, 0.5, 1.0);
@@ -62,8 +60,8 @@ export class MyScene extends CGFscene {
   }
 
   setDefaultAppearance() {
-    this.setAmbient(0.2, 0.4, 0.8, 1.0);
-    this.setDiffuse(0.2, 0.4, 0.8, 1.0);
+    this.setAmbient(1.0, 1.0, 1.0, 1.0);
+    this.setDiffuse(1.0, 1.0, 1.0, 1.0);
     this.setSpecular(0.2, 0.4, 0.8, 1.0);
     this.setShininess(10.0);
   }
@@ -85,13 +83,6 @@ export class MyScene extends CGFscene {
     this.pushMatrix();
     this.scale(390, 390, 390);
     if (this.displayClouds) this.cloudLayer.display();
-    this.popMatrix();
-
-    // Sun: position it high and to the side, matching the directional light
-    this.pushMatrix();
-    this.translate(80, 180, -300);
-    this.scale(15, 15, 15);
-    this.sun.display();
     this.popMatrix();
 
     this.setDefaultAppearance();

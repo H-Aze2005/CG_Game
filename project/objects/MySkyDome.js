@@ -16,6 +16,7 @@ export class MySkyDome extends CGFobject {
     this.material.setAmbient(1, 1, 1, 1);
     this.material.setDiffuse(0, 0, 0, 1);
     this.material.setSpecular(0, 0, 0, 1);
+    this.material.setEmission(1, 1, 1, 1);
     this.material.setShininess(1);
     this.material.loadTexture("textures/sky.jpg");
     this.material.setTextureWrap("REPEAT", "REPEAT");

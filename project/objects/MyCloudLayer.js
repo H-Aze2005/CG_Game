@@ -22,7 +22,7 @@ export class MyCloudLayer extends CGFobject {
 
   // t in seconds
   update(t) {
-    this.angle = t * 0.01; // slow rotation
+    this.angle = t * 0.05 // slow rotation
   }
 
   display() {
