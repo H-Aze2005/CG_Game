@@ -14,6 +14,7 @@ export class MyCloudLayer extends CGFobject {
     this.timeFactor = 0;
 
     this.shader = new CGFshader(scene.gl, "shaders/cloud.vert", "shaders/cloud.frag");
+    this.seed = Math.random() * 100.0;
   }
 
   // t in seconds
@@ -30,7 +31,7 @@ export class MyCloudLayer extends CGFobject {
     gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
 
     this.scene.setActiveShader(this.shader);
-    this.shader.setUniformsValues({ timeFactor: this.timeFactor });
+    this.shader.setUniformsValues({ timeFactor: this.timeFactor, seed: this.seed });
 
     this.scene.pushMatrix();
     this.scene.rotate(this.angle, 0, 1, 0);
