@@ -1,46 +1,45 @@
-import { CGFobject, CGFappearance } from "../../lib/CGF.js";
+import { CGFobject, CGFshader } from "../../lib/CGF.js";
 import { MySphere } from "./MySphere.js";
 
 /**
- * Animated cloud layer: an inverted half-sphere slightly inside the sky dome.
- * Clouds "move" by slowly rotating the dome around the Y axis each frame.
+ * Animated procedural cloud layer: an inverted half-sphere slightly inside the sky dome.
+ * Clouds are generated entirely on the GPU via fBm noise in the fragment shader.
+ * Two animations run simultaneously: Y-axis rotation (CPU) and UV drift (GPU).
  */
 export class MyCloudLayer extends CGFobject {
   constructor(scene) {
     super(scene);
     this.sphere = new MySphere(scene, 32, 16, true, true);
     this.angle = 0;
+    this.timeFactor = 0;
 
-    this.material = new CGFappearance(scene);
-    this.material.setAmbient(1, 1, 1, 1);
-    this.material.setDiffuse(0, 0, 0, 1);
-    this.material.setSpecular(0, 0, 0, 1);
-    this.material.setShininess(1);
-    this.material.loadTexture("textures/clouds.png");
-    this.material.setTextureWrap("REPEAT", "REPEAT");
+    this.shader = new CGFshader(scene.gl, "shaders/cloud.vert", "shaders/cloud.frag");
   }
 
   // t in seconds
   update(t) {
-    this.angle = t * 0.05 // slow rotation
+    this.angle = t * 0.05;
+    this.timeFactor = t;
   }
 
   display() {
-    this.scene.gl.depthMask(false);
-    this.scene.gl.enable(this.scene.gl.BLEND);
-    this.scene.gl.blendFunc(
-      this.scene.gl.SRC_ALPHA,
-      this.scene.gl.ONE_MINUS_SRC_ALPHA
-    );
+    const gl = this.scene.gl;
 
-    this.material.apply();
+    gl.depthMask(false);
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+
+    this.scene.setActiveShader(this.shader);
+    this.shader.setUniformsValues({ timeFactor: this.timeFactor });
 
     this.scene.pushMatrix();
     this.scene.rotate(this.angle, 0, 1, 0);
     this.sphere.display();
     this.scene.popMatrix();
 
-    this.scene.gl.disable(this.scene.gl.BLEND);
-    this.scene.gl.depthMask(true);
+    this.scene.setActiveShader(this.scene.defaultShader);
+
+    gl.disable(gl.BLEND);
+    gl.depthMask(true);
   }
 }
