@@ -38,7 +38,7 @@ export class MyScene extends CGFscene {
     // Directional sun light (w=0 → directional, not positional)
     this.lights[0].setPosition(0.40, 0.56, -0.72, 0.0);
     this.lights[0].setDiffuse(1.0, 1.0, 1.0, 1.0);
-    this.lights[0].setAmbient(0.2, 0.2, 0.2, 1.0);
+    this.lights[0].setAmbient(1.0, 1.0, 1.0, 1.0);
     this.lights[0].setSpecular(0.5, 0.5, 0.5, 1.0);
     this.lights[0].enable();
     this.lights[0].update();
