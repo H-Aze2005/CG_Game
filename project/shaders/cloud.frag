@@ -55,6 +55,7 @@ void main() {
     float cloud = fbm(p * 3.0) * 0.7 + fbm(p2 * 6.0) * 0.3;
 
     // Mean fBm ≈ 0.48; threshold well above mean → sparse broken cloud cover
+    // Narrow range = fast opaque transition, less blue bleed from sky behind
     float alpha = smoothstep(0.58, 0.75, cloud);
 
     gl_FragColor = vec4(1.0, 1.0, 1.0, alpha);
