@@ -1,4 +1,4 @@
-function createSeededRandom(seed) {
+export function createSeededRandom(seed) {
 	let state = 0;
 	const seedString = String(seed);
 

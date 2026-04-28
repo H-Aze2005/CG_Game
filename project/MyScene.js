@@ -26,7 +26,7 @@ export class MyScene extends CGFscene {
 
     // Initialize scene objects
     this.axis = new CGFaxis(this);
-    this.ground = new MyGround(this, 200, 64, 48);
+    this.ground = new MyGround(this, 200, 256, 48);
     this.sky = new MySky(this, 25, 25, 200);
 
     // Objects connected to MyInterface
