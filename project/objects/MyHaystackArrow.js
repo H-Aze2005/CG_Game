@@ -160,9 +160,17 @@ export class MyHaystackArrow extends CGFobject {
 
     display() {
         this.scene.pushMatrix();
-        this.scene.translate(-this.depth / 2, 2, 2.5);
+        this.scene.translate(-this.depth / 2, 3, 2.5);
         this.scene.translate(this.posX, this.posY, this.posZ);
-        
+
+        const camPos = this.scene.camera.position;
+
+        const dx = camPos[0] - this.posX;
+        const dz = camPos[2] - this.posZ;
+
+        const angleY = Math.atan2(dx, dz) - Math.PI / 2;
+        this.scene.rotate(angleY, 0, 1, 0);
+
         this.scene.setActiveShader(this.arrowShader);
         this.arrowTexAlbedo.bind(0);
         this.arrowShader.setUniformsValues({
