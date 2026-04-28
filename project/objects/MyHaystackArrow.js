@@ -186,8 +186,8 @@ export class MyHaystackArrow extends CGFobject {
         this.scene.popMatrix();
     }
 
-    enableNormalViz()  { this.tail.enableNormalViz();  }
-    disableNormalViz() { this.tail.disableNormalViz();  }
+    enableNormalViz()  { this.tail.enableNormalViz(); super.enableNormalViz(); }
+    disableNormalViz() { this.tail.disableNormalViz(); super.disableNormalViz(); }
 }
 
 export class MyHaystackArrowTail extends CGFobject {

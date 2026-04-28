@@ -1,4 +1,5 @@
 import { CGFobject, CGFappearance, CGFtexture, CGFshader } from '../../lib/CGF.js';
+import { MyHaystackArrow } from "./MyHaystackArrow.js";
 
 /**
  * MyHaystack
@@ -6,14 +7,15 @@ import { CGFobject, CGFappearance, CGFtexture, CGFshader } from '../../lib/CGF.j
  * @param scene - Reference to MyScene object
  */
 export class MyHaystack extends CGFobject {
-    constructor(scene, posX, posY, posZ, height, radius) {
+    constructor(scene, posX, posY, posZ, scale) {
         super(scene);
 
         this.posX   = posX   ?? 0;
         this.posY   = posY   ?? 0;
         this.posZ   = posZ   ?? 0;
-        this.height = height ?? 5;
-        this.radius = radius ?? 1;
+        this.scale  = scale  ?? 1;
+        this.height = 5 * this.scale;
+        this.radius = 1 * this.scale;
         this.slices = 4;
 
         this.initHayMaterials();
@@ -21,6 +23,7 @@ export class MyHaystack extends CGFobject {
 
         this.sides = new MyHaystackSides(scene, this);
         this.caps  = new MyHaystackCaps(scene, this);
+        this.arrow = new MyHaystackArrow(scene, this.posX, this.posY, this.posZ, this.scale);
 
         const h = this.height;
         const strapWidth = h * 0.08;
@@ -135,12 +138,15 @@ export class MyHaystack extends CGFobject {
 
         for (const strap of this.straps) strap.display();
 
+        // --- Arrow ---
+        this.arrow.display();
+
         this.scene.setActiveShader(this.scene.defaultShader);
         this.scene.popMatrix();
     }
 
-    enableNormalViz()  { this.sides.enableNormalViz();  this.caps.enableNormalViz();  }
-    disableNormalViz() { this.sides.disableNormalViz(); this.caps.disableNormalViz(); }
+    enableNormalViz()  { this.sides.enableNormalViz();  this.caps.enableNormalViz(); this.arrow.enableNormalViz(); }
+    disableNormalViz() { this.sides.disableNormalViz(); this.caps.disableNormalViz(); this.arrow.disableNormalViz(); }
 }
 
 export class MyHaystackStrap extends CGFobject {
