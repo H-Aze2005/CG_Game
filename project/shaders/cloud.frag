@@ -3,6 +3,7 @@ precision highp float;
 #endif
 
 uniform float timeFactor;
+uniform float seed;
 uniform vec3 uSeedOffset;
 
 varying vec3 vPosition;

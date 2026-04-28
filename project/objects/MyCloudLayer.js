@@ -32,7 +32,7 @@ export class MyCloudLayer extends CGFobject {
     gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
 
     this.scene.setActiveShader(this.shader);
-    this.shader.setUniformsValues({ timeFactor: this.timeFactor, uSeedOffset: this.seedOffset });
+    this.shader.setUniformsValues({ timeFactor: this.timeFactor, seed: this.seed, uSeedOffset: this.seedOffset });
 
     this.scene.pushMatrix();
     this.scene.rotate(this.angle, 0, 1, 0);
