@@ -20,7 +20,7 @@ export class MyScene extends CGFscene {
     // Background color
     this.gl.clearColor(0.0, 0.0, 0.0, 1.0);
 
-    this.gl.clearDepth(100.0);
+    this.gl.clearDepth(1.0);
     this.gl.enable(this.gl.DEPTH_TEST);
     this.gl.enable(this.gl.CULL_FACE);
     this.gl.depthFunc(this.gl.LEQUAL);
@@ -50,7 +50,7 @@ export class MyScene extends CGFscene {
     this.camera = new CGFcamera(
       0.4,
       0.1,
-      500,
+      2000,
       vec3.fromValues(15, 15, 15),
       vec3.fromValues(0, 0, 0)
     );
