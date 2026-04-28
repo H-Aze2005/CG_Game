@@ -26,7 +26,7 @@ export class MyScene extends CGFscene {
 
     // Initialize scene objects
     this.axis = new CGFaxis(this);
-    this.ground = new MyGround(this, 200, 64);
+    this.ground = new MyGround(this, 200, 64, 48);
     this.sky = new MySky(this, 25, 25, 200);
 
     // Objects connected to MyInterface
@@ -94,7 +94,7 @@ export class MyScene extends CGFscene {
     // ---- BEGIN Primitive drawing section
     this.enableTextures(true);
     this.ground.display();
-    this.sky.display();
+    //this.sky.display();
     this.enableTextures(false);
 
     // ---- END Primitive drawing section
