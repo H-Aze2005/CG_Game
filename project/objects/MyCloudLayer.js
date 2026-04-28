@@ -12,6 +12,7 @@ export class MyCloudLayer extends CGFobject {
     this.sphere = new MySphere(scene, 32, 16, true, true);
     this.angle = 0;
     this.timeFactor = 0;
+    this.seedOffset = [Math.random() * 100.0, Math.random() * 100.0, Math.random() * 100.0];
 
     this.shader = new CGFshader(scene.gl, "shaders/cloud.vert", "shaders/cloud.frag");
     this.seed = Math.random() * 100.0;
@@ -31,7 +32,7 @@ export class MyCloudLayer extends CGFobject {
     gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
 
     this.scene.setActiveShader(this.shader);
-    this.shader.setUniformsValues({ timeFactor: this.timeFactor, seed: this.seed });
+    this.shader.setUniformsValues({ timeFactor: this.timeFactor, uSeedOffset: this.seedOffset });
 
     this.scene.pushMatrix();
     this.scene.rotate(this.angle, 0, 1, 0);
