@@ -62,6 +62,7 @@ void main() {
 
     // Mean fBm ≈ 0.48; threshold well above mean → sparse broken cloud cover
     float alpha = smoothstep(0.50, 0.70, cloud);
+    alpha *= smoothstep(0.08, 0.20, vPosition.y);
 
     gl_FragColor = vec4(1.0, 1.0, 1.0, alpha);
 }
