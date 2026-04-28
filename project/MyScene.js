@@ -9,6 +9,7 @@ import { MySky } from "./MySky.js";
 export class MyScene extends CGFscene {
   constructor() {
     super();
+    this.seed = Date.now();
   }
   init(application) {
     super.init(application);
@@ -26,13 +27,19 @@ export class MyScene extends CGFscene {
 
     // Initialize scene objects
     this.axis = new CGFaxis(this);
-    this.ground = new MyGround(this, 200, 256, 48);
+    this.ground = new MyGround(this, 200, 256, 48, this.seed);
     this.sky = new MySky(this, 25, 25, 200);
 
     // Objects connected to MyInterface
     this.displayAxis = true;
     this.scaleFactor = 1;
   }
+
+  setSeed(seed) {
+    this.seed = seed;
+    this.ground = new MyGround(this, 200, 256, 48, this.seed);
+  }
+
   initLights() {
     this.lights[0].setPosition(15, 2, 5, 1);
     this.lights[0].setDiffuse(1.0, 1.0, 1.0, 1.0);
