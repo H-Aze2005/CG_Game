@@ -1,10 +1,12 @@
 import { CGFscene, CGFcamera, CGFaxis } from "../lib/CGF.js";
 import { MySkyDome } from "./objects/MySkyDome.js";
 import { MyCloudLayer } from "./objects/MyCloudLayer.js";
+import { MyGround } from "./MyGround.js";
 
 export class MyScene extends CGFscene {
   constructor() {
     super();
+    this.seed = Date.now();
   }
 
   init(application) {
@@ -14,6 +16,7 @@ export class MyScene extends CGFscene {
     this.initLights();
 
     this.gl.clearColor(0.0, 0.0, 0.0, 1.0);
+
     this.gl.clearDepth(100.0);
     this.gl.enable(this.gl.DEPTH_TEST);
     this.gl.enable(this.gl.CULL_FACE);
@@ -25,6 +28,7 @@ export class MyScene extends CGFscene {
     this.axis = new CGFaxis(this);
     this.skyDome = new MySkyDome(this);
     this.cloudLayer = new MyCloudLayer(this);
+    this.ground = new MyGround(this, 400, 256, 48, this.seed);
 
     // GUI-controlled flags
     this.displayAxis = false;
@@ -32,6 +36,11 @@ export class MyScene extends CGFscene {
 
     // Enable update() callback at ~20 fps
     this.setUpdatePeriod(50);
+  }
+
+  setSeed(seed) {
+    this.seed = seed;
+    this.ground = new MyGround(this, 400, 256, 48, this.seed);
   }
 
   initLights() {
@@ -48,7 +57,7 @@ export class MyScene extends CGFscene {
     this.camera = new CGFcamera(
       0.6,           // wider FOV for landscape feel
       0.1,
-      1000,
+      2000,
       vec3.fromValues(0, 5, 20),
       vec3.fromValues(0, 2, 0)
     );
@@ -86,10 +95,11 @@ export class MyScene extends CGFscene {
     if (this.displayClouds) this.cloudLayer.display();
     this.popMatrix();
 
+    // Ground
+    this.ground.display();
+
     this.setDefaultAppearance();
 
     if (this.displayAxis) this.axis.display();
-
-    this.setDefaultAppearance();
   }
 }
