@@ -49,13 +49,13 @@ void main() {
     float angle = timeFactor * 0.008;
     float c = cos(angle);
     float s = sin(angle);
-    vec3 p = vec3(c * vPosition.x - s * vPosition.z, vPosition.y, s * vPosition.x + c * vPosition.z);
+    vec3 p = vec3(c * vPosition.x - s * vPosition.z, vPosition.y, s * vPosition.x + c * vPosition.z) + seed;
 
     // Second layer at different scale and slower speed for depth
     float angle2 = timeFactor * 0.005;
     float c2 = cos(angle2);
     float s2 = sin(angle2);
-    vec3 p2 = vec3(c2 * vPosition.x - s2 * vPosition.z, vPosition.y, s2 * vPosition.x + c2 * vPosition.z);
+    vec3 p2 = vec3(c2 * vPosition.x - s2 * vPosition.z, vPosition.y, s2 * vPosition.x + c2 * vPosition.z) + seed * 0.7;
 
     // Single layer for primary shape, second layer adds fine detail
     float cloud = fbm((p + uSeedOffset) * 3.0) * 0.7 + fbm((p2 + uSeedOffset) * 6.0) * 0.3;

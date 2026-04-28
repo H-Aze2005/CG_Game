@@ -15,6 +15,7 @@ export class MyCloudLayer extends CGFobject {
     this.seedOffset = [Math.random() * 100.0, Math.random() * 100.0, Math.random() * 100.0];
 
     this.shader = new CGFshader(scene.gl, "shaders/cloud.vert", "shaders/cloud.frag");
+    this.seed = Math.random() * 100.0;
   }
 
   // t in seconds
