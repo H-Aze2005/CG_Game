@@ -3,6 +3,7 @@ precision highp float;
 #endif
 
 uniform float timeFactor;
+uniform vec3 uSeedOffset;
 
 varying vec3 vPosition;
 
@@ -51,7 +52,7 @@ void main() {
     vec3 p2 = vec3(c2 * vPosition.x - s2 * vPosition.z, vPosition.y, s2 * vPosition.x + c2 * vPosition.z);
 
     // Single layer for primary shape, second layer adds fine detail
-    float cloud = fbm(p * 3.0) * 0.7 + fbm(p2 * 6.0) * 0.3;
+    float cloud = fbm((p + uSeedOffset) * 3.0) * 0.7 + fbm((p2 + uSeedOffset) * 6.0) * 0.3;
 
     // Mean fBm ≈ 0.48; threshold well above mean → sparse broken cloud cover
     float alpha = smoothstep(0.58, 0.75, cloud);
