@@ -106,10 +106,11 @@ export class MyScene extends CGFscene {
     this.setDefaultAppearance();
 
     if (this.displayAxis) this.axis.display();
-    if (this.displayNormals)
+    if (this.displayNormals) {
         this.haystack.enableNormalViz();
-    else
+    } else {
         this.haystack.disableNormalViz();
+    }
 
     this.haystack.display();
   }
