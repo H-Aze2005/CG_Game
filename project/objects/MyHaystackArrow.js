@@ -23,21 +23,21 @@ function addSideQuad(target, a, b, c, d, nx, ny, nz) {
  * @param scene - Reference to MyScene object
  */
 export class MyHaystackArrow extends CGFobject {
-    constructor(scene, posX, posY, posZ, height, width) {
+    constructor(scene, posX, posY, posZ, scale) {
         super(scene);
 
         this.posX = posX ?? 0;
         this.posY = posY ?? 0;
         this.posZ = posZ ?? 0;
-        this.height = height ?? 3;
-        this.width = width ?? 0.6;
-
+        this.scale = scale ?? 1;
+        this.height = 3 * this.scale;
+        this.width = 0.6 * this.scale;
+        this.depth = 0.5;
+        
         this.stripeNr = 3;
         this.shrinkFactor = 0.7;
 
-        this.depth = 0.5;
-
-        this.tail = new MyHaystackArrowTail(scene, this.height, this.width, this.stripeNr, this.shrinkFactor);
+        this.tail = new MyHaystackArrowTail(scene, this.height, this.width, this.stripeNr, this.shrinkFactor, this.depth);
 
         this.initBuffers();
 
@@ -140,13 +140,12 @@ export class MyHaystackArrowTail extends CGFobject {
     constructor(scene, bodyHeight, width, stripeNr, shrinkFactor, depth) {
         super(scene);
 
-        this.bodyHeight = bodyHeight ?? 0;
-        this.width = width ?? 1.25;
-        this.depth = depth ?? 0.5;
+        this.bodyHeight = bodyHeight;
+        this.width = width;
+        this.depth = depth;
 
-        this.stripeNr = stripeNr ?? 3;
-        this.shrinkFactor = shrinkFactor ?? 0.2;
-
+        this.stripeNr = stripeNr;
+        this.shrinkFactor = shrinkFactor;
 
         this.initBuffers();
     }
