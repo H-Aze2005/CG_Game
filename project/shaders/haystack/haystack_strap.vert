@@ -6,14 +6,14 @@ uniform mat4 uMVMatrix;
 uniform mat4 uPMatrix;
 uniform mat3 uNMatrix;
 
-varying vec2 vTexCoord;
+varying vec2 vTextureCoord;
 varying vec3 vNormal;
-varying vec3 vFragPos;
+varying vec3 vPosition;
 
 void main(void) {
     vec4 worldPos = uMVMatrix * vec4(aVertexPosition, 1.0);
-    vFragPos = worldPos.xyz;
+    vPosition = worldPos.xyz;
     vNormal = normalize(uNMatrix * aVertexNormal);
-    vTexCoord = aTextureCoord;
+    vTextureCoord = aTextureCoord;
     gl_Position = uPMatrix * worldPos;
 }
