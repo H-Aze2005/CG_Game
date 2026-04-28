@@ -1,4 +1,4 @@
-import { CGFobject } from '../../lib/CGF.js';
+import { CGFobject, CGFappearance, CGFtexture, CGFshader } from '../../lib/CGF.js';
 
 function addSideQuad(target, a, b, c, d, nx, ny, nz) {
     const base = target.vertices.length / 3;
@@ -13,6 +13,14 @@ function addSideQuad(target, a, b, c, d, nx, ny, nz) {
         nx, -ny, -nz,
         nx, -ny, -nz,
         nx, -ny, -nz
+    );
+
+    if (!target.texCoords) target.texCoords = [];
+    target.texCoords.push(
+        0, 0,
+        1, 0,
+        1, 1,
+        0, 1
     );
     target.indices.push(base + 0, base + 2, base + 1, base + 0, base + 3, base + 2);
 }
@@ -40,7 +48,26 @@ export class MyHaystackArrow extends CGFobject {
         this.tail = new MyHaystackArrowTail(scene, this.height, this.width, this.stripeNr, this.shrinkFactor, this.depth);
 
         this.initBuffers();
+        this.initMat();
+    }
 
+
+    initMat() {
+        this.arrowTexAlbedo = new CGFtexture(this.scene, 'textures/haystack/arrow_albedo.png');
+
+        this.arrowMat = new CGFappearance(this.scene);
+        this.arrowMat.setAmbient(1, 1, 1, 1);
+        this.arrowMat.setDiffuse(1, 1, 1, 1);
+        this.arrowMat.setSpecular(1, 1, 1, 1);
+        this.arrowMat.setShininess(10.0);
+        this.arrowMat.setTexture(this.arrowTexAlbedo);
+        this.arrowMat.setTextureWrap('REPEAT', 'REPEAT');
+
+        this.arrowShader = new CGFshader(
+            this.scene.gl,
+            'shaders/haystack/arrow.vert',
+            'shaders/haystack/arrow.frag'
+        );
     }
 
     initBuffers() {
@@ -48,7 +75,7 @@ export class MyHaystackArrow extends CGFobject {
         this.vertices  = [];
         this.indices   = [];
         this.normals   = [];
-        // this.texCoords = [];
+        this.texCoords = [];
 
         for (let i = 0; i < 2; i++) {
             let depthOffset = i * this.depth;
@@ -62,6 +89,15 @@ export class MyHaystackArrow extends CGFobject {
                 depthOffset, this.height / 2 + 0, -this.width,
                 depthOffset, this.height / 2 + 0.4, -this.width * 3,
             );
+
+            const vertStart = (this.vertices.length / 3) - 8;
+            for (let k = 0; k < 8; k++) {
+                const y = this.vertices[(vertStart + k) * 3 + 1];
+                const z = this.vertices[(vertStart + k) * 3 + 2];
+                const u = (z / (this.width * 3) + 1) / 2;
+                const v = y / (this.height + 1);
+                this.texCoords.push(u, v);
+            }
             
             let indexOffset = 8 * i;
             this.indices.push(
@@ -126,8 +162,19 @@ export class MyHaystackArrow extends CGFobject {
         this.scene.pushMatrix();
         this.scene.translate(-this.depth / 2, 2, 2.5);
         this.scene.translate(this.posX, this.posY, this.posZ);
-        this.tail.display();
+        
+        this.scene.setActiveShader(this.arrowShader);
+        this.arrowTexAlbedo.bind(0);
+        this.arrowShader.setUniformsValues({
+            uSampler: 0,
+            timeFactor: (this.scene.time ?? 0) / 100 % 100
+        });
+
         super.display();
+        this.tail.display();
+
+        this.scene.setActiveShader(this.scene.defaultShader);
+
         this.scene.popMatrix();
     }
 
@@ -154,7 +201,7 @@ export class MyHaystackArrowTail extends CGFobject {
         this.vertices  = [];
         this.indices   = [];
         this.normals   = [];
-        // this.texCoords = [];
+        this.texCoords = [];
         
         for (let j = 0; j < 2; j++) {
             let heightOffset = this.bodyHeight;
@@ -174,6 +221,15 @@ export class MyHaystackArrowTail extends CGFobject {
                     depthOffset, heightOffset + 1 + thicknessOffset, -1 * this.width,
                     depthOffset, heightOffset + 1, -1 * this.width,
                 );
+
+                const vStart = (this.vertices.length / 3) - 6;
+                for (let t = 0; t < 6; t++) {
+                    const y = this.vertices[(vStart + t) * 3 + 1];
+                    const z = this.vertices[(vStart + t) * 3 + 2];
+                    const u = (z / (this.width * 2) + 1) / 2;
+                    const v = (y - this.bodyHeight) / (this.stripeNr * 1.5 + 1);
+                    this.texCoords.push(u, v);
+                }
                 
                 let indexOffset = 6 * i + 18 * j;
                 this.indices.push(

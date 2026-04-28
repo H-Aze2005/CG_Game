@@ -80,7 +80,9 @@ export class MyScene extends CGFscene {
     this.setShininess(10.0);
     this.setEmission(0.0, 0.0, 0.0, 1);
   }
-
+  update(t) {
+    this.time = t;
+  }
   display() {
     this.gl.viewport(0, 0, this.gl.canvas.width, this.gl.canvas.height);
     this.gl.clear(this.gl.COLOR_BUFFER_BIT | this.gl.DEPTH_BUFFER_BIT);

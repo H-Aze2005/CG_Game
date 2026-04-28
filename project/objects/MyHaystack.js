@@ -39,7 +39,7 @@ export class MyHaystack extends CGFobject {
     initHayMaterials() {
         this.texAlbedo    = new CGFtexture(this.scene, 'textures/haystack/haystack_albedo.png');
         this.texHeight    = new CGFtexture(this.scene, 'textures/haystack/haystack_height.png');
-        this.texNormal    = new CGFtexture(this.scene, 'textures/haystack/haystack_Normal-dx.png');
+        this.texNormal    = new CGFtexture(this.scene, 'textures/haystack/haystack_normal-dx.png');
         this.texRoughness = new CGFtexture(this.scene, 'textures/haystack/haystack_roughness.png');
         this.texAO        = new CGFtexture(this.scene, 'textures/haystack/haystack_ao.png');
         this.texMetallic  = new CGFtexture(this.scene, 'textures/haystack/haystack_metal.png');
