@@ -31,13 +31,14 @@ function addSideQuad(target, a, b, c, d, nx, ny, nz) {
  * @param scene - Reference to MyScene object
  */
 export class MyHaystackArrow extends CGFobject {
-    constructor(scene, posX, posY, posZ, scale) {
+    constructor(scene, posX, posY, posZ, scale, haystackLength) {
         super(scene);
 
         this.posX = posX ?? 0;
         this.posY = posY ?? 0;
         this.posZ = posZ ?? 0;
         this.scale = scale ?? 1;
+        this.haystackLength = haystackLength ?? 5;
         this.height = 3 * this.scale;
         this.width = 0.6 * this.scale;
         this.depth = 0.5;
@@ -160,7 +161,7 @@ export class MyHaystackArrow extends CGFobject {
 
     display() {
         this.scene.pushMatrix();
-        this.scene.translate(-this.depth / 2, 3, 2.5);
+        this.scene.translate(-this.depth / 2, 3, this.haystackLength / 2);
         this.scene.translate(this.posX, this.posY, this.posZ);
 
         const camPos = this.scene.camera.position;

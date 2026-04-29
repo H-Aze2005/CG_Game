@@ -28,7 +28,9 @@ export class MyScene extends CGFscene {
 
     // Scene objects
     this.axis = new CGFaxis(this);
-
+    this.skyDome = new MySkyDome(this);
+    this.cloudLayer = new MyCloudLayer(this);
+    this.ground = new MyGround(this, 400, 256, 48, this.seed);
     this.haystack = new MyHaystack(this);
 
     // GUI-controlled flags
