@@ -3,6 +3,7 @@ import { MyHaystack } from "./objects/MyHaystack.js";
 import { MySkyDome } from "./objects/MySkyDome.js";
 import { MyCloudLayer } from "./objects/MyCloudLayer.js";
 import { MyGround } from "./MyGround.js";
+import { MyBarn } from "./objects/barn/MyBarn.js";
 
 export class MyScene extends CGFscene {
   constructor() {
@@ -32,6 +33,7 @@ export class MyScene extends CGFscene {
     this.cloudLayer = new MyCloudLayer(this);
     this.ground = new MyGround(this, 800, 256, 96, this.seed);
     this.haystack = new MyHaystack(this);
+    this.barn = new MyBarn(this);
 
     // GUI-controlled flags
     this.displayAxis = false;
@@ -102,6 +104,8 @@ export class MyScene extends CGFscene {
 
     // Ground
     this.ground.display();
+
+    this.barn.display();
 
     this.setDefaultAppearance();
 
