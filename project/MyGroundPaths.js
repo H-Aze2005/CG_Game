@@ -16,29 +16,220 @@ export function createSeededRandom(seed) {
 	};
 }
 
-export function generateGroundPaths(seed, pathCount, radius) {
+export function generateNetworkPoints(seed, count, radius) {
 	const random = createSeededRandom(seed);
-	const paths = [];
-	const maxCenterOffset = radius * 0.45;
+	const points = [];
+	const innerRadius = radius * 0.9;
+	const innerRadiusSq = innerRadius * innerRadius;
+	let attempts = 0;
 
-	for (let pathIndex = 0; pathIndex < pathCount; pathIndex++) {
-		// orientation is now a continuous blend between axes to avoid strictly horizontal/vertical paths
-		const orientation = random();
-		const center = (random() * 2.0 - 1.0) * maxCenterOffset;
-		// slightly wider paths and larger amplitudes for more visible curves
-		const width = radius * (0.03 + random() * 0.02);
-		const amplitude = radius * (0.03 + random() * 0.09);
-		// lower-to-mid frequencies to create longer, smoother bends
-		const frequency = 0.005 + random() * 0.03;
-		const phase = random() * Math.PI * 2.0;
-		const secondaryAmplitude = radius * (0.015 + random() * 0.09);
-		const edgeNoiseAmount = width * (0.12 + random() * 0.12);
-
-		paths.push({
-			dataA: [orientation, center, width, amplitude],
-			dataB: [frequency, phase, secondaryAmplitude, edgeNoiseAmount],
-		});
+	while (points.length < count) {
+		attempts++;
+		const x = (random() * 2 - 1) * innerRadius;
+		const z = (random() * 2 - 1) * innerRadius;
+		if (x * x + z * z < innerRadiusSq) {
+			points.push({ x, z });
+		}
+		if (attempts > count * 50) {
+			// Fallback: place remaining evenly on a ring
+			const remaining = count - points.length;
+			for (let i = 0; i < remaining; i++) {
+				const angle = (i / remaining) * Math.PI * 2;
+				points.push({
+					x: Math.cos(angle) * radius * 0.7,
+					z: Math.sin(angle) * radius * 0.7,
+				});
+			}
+			break;
+		}
 	}
 
-	return paths;
+	return points;
+}
+
+export function buildMST(points) {
+	const parent = points.map((_, i) => i);
+
+	function find(i) {
+		while (parent[i] !== i) {
+			parent[i] = parent[parent[i]];
+			i = parent[i];
+		}
+		return i;
+	}
+
+	function union(a, b) {
+		const ra = find(a);
+		const rb = find(b);
+		if (ra === rb) return false;
+		parent[ra] = rb;
+		return true;
+	}
+
+	const edges = [];
+	for (let a = 0; a < points.length; a++) {
+		for (let b = a + 1; b < points.length; b++) {
+			const dx = points[a].x - points[b].x;
+			const dz = points[a].z - points[b].z;
+			edges.push({ a, b, dist: Math.sqrt(dx * dx + dz * dz) });
+		}
+	}
+	edges.sort((e1, e2) => e1.dist - e2.dist);
+
+	const mst = [];
+	for (const edge of edges) {
+		if (union(edge.a, edge.b)) {
+			mst.push(edge);
+			if (mst.length === points.length - 1) break;
+		}
+	}
+	return mst;
+}
+
+export function addIntersectionEdges(points, mstEdges, extras) {
+	const usedKeys = new Set(
+		mstEdges.map(e => `${Math.min(e.a, e.b)}_${Math.max(e.a, e.b)}`)
+	);
+
+	const avgDist = mstEdges.reduce((sum, e) => sum + e.dist, 0) / mstEdges.length;
+	const maxDist = avgDist * 1.5;
+
+	const candidates = [];
+	for (let a = 0; a < points.length; a++) {
+		for (let b = a + 1; b < points.length; b++) {
+			const key = `${a}_${b}`;
+			if (usedKeys.has(key)) continue;
+			const dx = points[a].x - points[b].x;
+			const dz = points[a].z - points[b].z;
+			const dist = Math.sqrt(dx * dx + dz * dz);
+			if (dist < maxDist) candidates.push({ a, b, dist });
+		}
+	}
+	candidates.sort((e1, e2) => e1.dist - e2.dist);
+
+	const extra = candidates.slice(0, extras);
+	return [...mstEdges, ...extra];
+}
+
+export function buildCatmullRomSplines(points, edges) {
+	const adj = points.map(() => []);
+	for (const e of edges) {
+		adj[e.a].push(e.b);
+		adj[e.b].push(e.a);
+	}
+
+	function dot2(ax, az, bx, bz) {
+		return ax * bx + az * bz;
+	}
+
+	function pickControlPoint(nodeIdx, towardIdx) {
+		const node = points[nodeIdx];
+		const toward = points[towardIdx];
+		const dirX = toward.x - node.x;
+		const dirZ = toward.z - node.z;
+		const dirLen = Math.sqrt(dirX * dirX + dirZ * dirZ) || 1;
+		const ndx = dirX / dirLen;
+		const ndz = dirZ / dirLen;
+
+		const neighbors = adj[nodeIdx].filter(n => n !== towardIdx);
+		if (neighbors.length === 0) {
+			return { x: node.x - dirX, z: node.z - dirZ };
+		}
+
+		let bestScore = -Infinity;
+		let best = neighbors[0];
+		for (const n of neighbors) {
+			const nx = node.x - points[n].x;
+			const nz = node.z - points[n].z;
+			const nlen = Math.sqrt(nx * nx + nz * nz) || 1;
+			const score = dot2(nx / nlen, nz / nlen, ndx, ndz);
+			if (score > bestScore) {
+				bestScore = score;
+				best = n;
+			}
+		}
+		return points[best];
+	}
+
+	const splines = [];
+	const steps = 40;
+
+	for (const edge of edges) {
+		const p1 = points[edge.a];
+		const p2 = points[edge.b];
+		const p0 = pickControlPoint(edge.a, edge.b);
+		const p3 = pickControlPoint(edge.b, edge.a);
+
+		const polyline = [];
+		for (let i = 0; i <= steps; i++) {
+			const t = i / steps;
+			const t2 = t * t;
+			const t3 = t2 * t;
+			const x = 0.5 * (
+				2 * p1.x +
+				(-p0.x + p2.x) * t +
+				(2 * p0.x - 5 * p1.x + 4 * p2.x - p3.x) * t2 +
+				(-p0.x + 3 * p1.x - 3 * p2.x + p3.x) * t3
+			);
+			const z = 0.5 * (
+				2 * p1.z +
+				(-p0.z + p2.z) * t +
+				(2 * p0.z - 5 * p1.z + 4 * p2.z - p3.z) * t2 +
+				(-p0.z + 3 * p1.z - 3 * p2.z + p3.z) * t3
+			);
+			polyline.push({ x, z });
+		}
+		splines.push(polyline);
+	}
+
+	return splines;
+}
+
+export function generatePathMaskTexture(gl, splines, radius, size) {
+	let canvas;
+	if (typeof OffscreenCanvas !== 'undefined') {
+		canvas = new OffscreenCanvas(size, size);
+	} else {
+		canvas = document.createElement('canvas');
+		canvas.width = size;
+		canvas.height = size;
+	}
+
+	const ctx = canvas.getContext('2d');
+	ctx.fillStyle = 'black';
+	ctx.fillRect(0, 0, size, size);
+
+	const roadWorldWidth = 22;
+	ctx.lineWidth = (roadWorldWidth / (2 * radius)) * size;
+	ctx.strokeStyle = 'white';
+	ctx.lineCap = 'round';
+	ctx.lineJoin = 'round';
+
+	const toCanvas = (x, z) => ({
+		px: (x + radius) / (2 * radius) * size,
+		py: size - (z + radius) / (2 * radius) * size,
+	});
+
+	for (const polyline of splines) {
+		if (polyline.length < 2) continue;
+		ctx.beginPath();
+		const start = toCanvas(polyline[0].x, polyline[0].z);
+		ctx.moveTo(start.px, start.py);
+		for (let i = 1; i < polyline.length; i++) {
+			const pt = toCanvas(polyline[i].x, polyline[i].z);
+			ctx.lineTo(pt.px, pt.py);
+		}
+		ctx.stroke();
+	}
+
+	const tex = gl.createTexture();
+	gl.bindTexture(gl.TEXTURE_2D, tex);
+	gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, canvas);
+	gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+	gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+	gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+	gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+	gl.bindTexture(gl.TEXTURE_2D, null);
+
+	return tex;
 }

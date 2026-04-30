@@ -1,5 +1,12 @@
 import { CGFobject, CGFtexture, CGFshader } from '../lib/CGF.js';
-import { createSeededRandom, generateGroundPaths } from './MyGroundPaths.js';
+import {
+	createSeededRandom,
+	generateNetworkPoints,
+	buildMST,
+	addIntersectionEdges,
+	buildCatmullRomSplines,
+	generatePathMaskTexture,
+} from './MyGroundPaths.js';
 
 function lerp(a, b, t) {
 	return a + (b - a) * t;
@@ -86,8 +93,6 @@ export class MyGround extends CGFobject {
 		this.hillHeight = 20;
 		this.hillBaseHeight = 0;
 		this.hillNormalStep = this.radius / Math.max(this.slices, this.rings) * 0.5;
-		// Generate 2 paths by default
-		this.paths = generateGroundPaths(this.pathSeed, 2, this.radius);
 		this.tileFactor = 8.0;
 		this.heightScale = 15.0;
 		this.roadHeightScale = 50.0;
@@ -99,18 +104,24 @@ export class MyGround extends CGFobject {
 		this.heightTexture = new CGFtexture(scene, './textures/patchy_meadow/patchy-meadow_height.png');
 		this.roadTexture = new CGFtexture(scene, './textures/dusty_cobble/dusty-cobble_albedo.png');
 		this.roadHeightTexture = new CGFtexture(scene, './textures/dusty_cobble/dusty-cobble_height.png');
+
+		const networkPoints = generateNetworkPoints(this.pathSeed, 18, this.radius);
+		const mstEdges      = buildMST(networkPoints);
+		const allEdges      = addIntersectionEdges(networkPoints, mstEdges, 4);
+		const splines       = buildCatmullRomSplines(networkPoints, allEdges);
+		this.pathMaskTexture = generatePathMaskTexture(scene.gl, splines, this.radius, 2048);
+
 		this.shader.setUniformsValues({
 			uMeadowHeightSampler: 1,
 			uRoadSampler: 2,
 			uRoadHeightSampler: 3,
+			uPathMask: 4,
 			uMeadowHeightScale: this.heightScale,
 			uRoadHeightScale: this.roadHeightScale,
 			uHeightSampleOffset: this.heightSampleOffset,
 			uRoadTileFactor: this.roadTileFactor,
-			uRoadPath0A: this.paths[0].dataA,
-			uRoadPath0B: this.paths[0].dataB,
-			uRoadPath1A: this.paths[1].dataA,
-			uRoadPath1B: this.paths[1].dataB,
+			uTerrainRadius: this.radius,
+			uPathEdgeNoiseAmount: 0.10,
 		});
 
 		this.initBuffers();
@@ -197,12 +208,26 @@ export class MyGround extends CGFobject {
 		this.roadTexture.bind(2);
 		this.roadHeightTexture.bind(3);
 
+		const gl = this.scene.gl;
+		gl.activeTexture(gl.TEXTURE4);
+		gl.bindTexture(gl.TEXTURE_2D, this.pathMaskTexture);
+
 		super.display();
+
+		gl.activeTexture(gl.TEXTURE4);
+		gl.bindTexture(gl.TEXTURE_2D, null);
 
 		this.texture.unbind();
 		this.heightTexture.unbind(1);
 		this.roadTexture.unbind(2);
 		this.roadHeightTexture.unbind(3);
 		this.scene.setActiveShader(this.scene.defaultShader);
+	}
+
+	dispose() {
+		if (this.pathMaskTexture) {
+			this.scene.gl.deleteTexture(this.pathMaskTexture);
+			this.pathMaskTexture = null;
+		}
 	}
 }
