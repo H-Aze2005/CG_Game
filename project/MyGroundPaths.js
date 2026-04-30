@@ -26,7 +26,7 @@ export function generateGroundPaths(seed, pathCount, radius) {
 		const orientation = random();
 		const center = (random() * 2.0 - 1.0) * maxCenterOffset;
 		// slightly wider paths and larger amplitudes for more visible curves
-		const width = radius * (0.06 + random() * 0.02);
+		const width = radius * (0.03 + random() * 0.02);
 		const amplitude = radius * (0.03 + random() * 0.09);
 		// lower-to-mid frequencies to create longer, smoother bends
 		const frequency = 0.005 + random() * 0.03;

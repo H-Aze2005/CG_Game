@@ -78,8 +78,12 @@ export class MyGround extends CGFobject {
 		this.rings = rings;
 		this.pathSeed = pathSeed;
 		this.hillNoise = createFractalNoise(this.pathSeed);
-		this.hillFrequency = 0.008;
-		this.hillHeight = 10;
+		this.regionNoise        = createFractalNoise(`${this.pathSeed}:region`, 2);
+		this.regionFrequency    = 0.008;
+		this.regionMinAmplitude = 0.05;
+		this.regionMaxAmplitude = 1.0;
+		this.hillFrequency = 0.03;
+		this.hillHeight = 20;
 		this.hillBaseHeight = 0;
 		this.hillNormalStep = this.radius / Math.max(this.slices, this.rings) * 0.5;
 		// Generate 2 paths by default
@@ -119,8 +123,11 @@ export class MyGround extends CGFobject {
 		this.indices = [];
 		const rowStride = this.slices + 1;
 		const sampleHeight = (x, z) => {
+			const rawRegion = this.regionNoise(x * this.regionFrequency, z * this.regionFrequency);
+			const regionT   = (rawRegion + 1.0) * 0.5;
+			const amplitude = this.regionMinAmplitude + regionT * (this.regionMaxAmplitude - this.regionMinAmplitude);
 			const noise = this.hillNoise(x * this.hillFrequency, z * this.hillFrequency);
-			return this.hillBaseHeight + ((noise + 1.0) * 0.5) * this.hillHeight;
+			return this.hillBaseHeight + ((noise + 1.0) * 0.5) * this.hillHeight * amplitude;
 		};
 		const sampleNormal = (x, z) => {
 			const step = this.hillNormalStep;
