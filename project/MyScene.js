@@ -3,6 +3,7 @@ import { MyHaystack } from "./objects/MyHaystack.js";
 import { MySkyDome } from "./objects/MySkyDome.js";
 import { MyCloudLayer } from "./objects/MyCloudLayer.js";
 import { MyGround } from "./MyGround.js";
+import { MyRocks } from "./objects/MyRocks.js";
 
 export class MyScene extends CGFscene {
   constructor() {
@@ -26,12 +27,16 @@ export class MyScene extends CGFscene {
 
     this.enableTextures(true);
 
+    this.terrainRadius = 800;
+
     // Scene objects
     this.axis = new CGFaxis(this);
     this.skyDome = new MySkyDome(this);
     this.cloudLayer = new MyCloudLayer(this);
-    this.ground = new MyGround(this, 800, 256, 96, this.seed);
+    this.ground = new MyGround(this, this.terrainRadius, 256, 96, this.seed);
     this.haystack = new MyHaystack(this);
+    this.rockCount = 100;
+    this.rocks = new MyRocks(this, this.rockCount, this.seed, this.terrainRadius);
 
     // GUI-controlled flags
     this.displayAxis = false;
@@ -45,7 +50,8 @@ export class MyScene extends CGFscene {
   setSeed(seed) {
     this.seed = seed;
     if (this.ground) this.ground.dispose();
-    this.ground = new MyGround(this, 800, 256, 96, this.seed);
+    this.ground = new MyGround(this, this.terrainRadius, 256, 96, this.seed);
+    this.rocks = new MyRocks(this, this.rockCount, this.seed, this.terrainRadius);
   }
 
   initLights() {
@@ -113,5 +119,6 @@ export class MyScene extends CGFscene {
     }
 
     this.haystack.display();
+    this.rocks.display();
   }
 }
