@@ -16,10 +16,22 @@ export function createSeededRandom(seed) {
 	};
 }
 
-export function generateNetworkPoints(seed, count, radius) {
+export function generateNetworkPoints(seed, count, radius, edgeCount = 6) {
 	const random = createSeededRandom(seed);
 	const points = [];
-	const innerRadius = radius * 0.9;
+
+	// Place edge points evenly around the perimeter with slight angular jitter
+	const edgeRadius = radius * 0.96;
+	for (let i = 0; i < edgeCount; i++) {
+		const baseAngle = (i / edgeCount) * Math.PI * 2;
+		const jitter = (random() - 0.5) * (Math.PI * 2 / edgeCount) * 0.4;
+		const angle = baseAngle + jitter;
+		points.push({ x: Math.cos(angle) * edgeRadius, z: Math.sin(angle) * edgeRadius });
+	}
+
+	// Fill remaining slots with interior points
+	const interiorCount = count - edgeCount;
+	const innerRadius = radius * 0.85;
 	const innerRadiusSq = innerRadius * innerRadius;
 	let attempts = 0;
 
@@ -30,14 +42,13 @@ export function generateNetworkPoints(seed, count, radius) {
 		if (x * x + z * z < innerRadiusSq) {
 			points.push({ x, z });
 		}
-		if (attempts > count * 50) {
-			// Fallback: place remaining evenly on a ring
+		if (attempts > interiorCount * 50) {
 			const remaining = count - points.length;
 			for (let i = 0; i < remaining; i++) {
 				const angle = (i / remaining) * Math.PI * 2;
 				points.push({
-					x: Math.cos(angle) * radius * 0.7,
-					z: Math.sin(angle) * radius * 0.7,
+					x: Math.cos(angle) * radius * 0.6,
+					z: Math.sin(angle) * radius * 0.6,
 				});
 			}
 			break;
