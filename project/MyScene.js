@@ -44,6 +44,7 @@ export class MyScene extends CGFscene {
 
   setSeed(seed) {
     this.seed = seed;
+    if (this.ground) this.ground.dispose();
     this.ground = new MyGround(this, 800, 256, 96, this.seed);
   }
 

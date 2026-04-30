@@ -8,14 +8,13 @@ uniform sampler2D uSampler;
 uniform sampler2D uMeadowHeightSampler;
 uniform sampler2D uRoadSampler;
 uniform sampler2D uRoadHeightSampler;
+uniform sampler2D uPathMask;
 uniform float uMeadowHeightScale;
 uniform float uRoadHeightScale;
 uniform float uHeightSampleOffset;
 uniform float uRoadTileFactor;
-uniform vec4 uRoadPath0A;
-uniform vec4 uRoadPath0B;
-uniform vec4 uRoadPath1A;
-uniform vec4 uRoadPath1B;
+uniform float uTerrainRadius;
+uniform float uPathEdgeNoiseAmount;
 
 float hash(vec2 p) {
 	return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
@@ -39,31 +38,17 @@ vec3 sampleRoadBumpNormal(vec2 uv) {
 	return normalize(normal);
 }
 
-float samplePathMask(vec2 pos, vec4 dataA, vec4 dataB) {
-	float horizontal = step(0.5, dataA.x);
-	float center = dataA.y;
-	float width = dataA.z;
-	float amplitude = dataA.w;
-	float frequency = dataB.x;
-	float phase = dataB.y;
-	float secondaryAmplitude = dataB.z;
-	float edgeNoiseAmount = dataB.w;
-
-	float primary = mix(pos.y, pos.x, horizontal);
-	float secondary = mix(pos.x, pos.y, horizontal);
-	float curve = sin(primary * frequency + phase) * amplitude;
-	curve += sin(primary * frequency * 0.37 + phase * 1.7) * amplitude * 0.35;
-	curve += sin(primary * frequency * 0.14 + phase * 2.1) * secondaryAmplitude;
-	float centerline = center + curve;
-	float distance = abs(secondary - centerline);
-	distance += (hash(vec2(primary * 0.12, secondary * 0.12 + phase)) - 0.5) * edgeNoiseAmount;
-	float softness = max(width * 0.25, 0.6);
-	return 1.0 - smoothstep(width - softness, width + softness, distance);
+float sampleBakedPathMask(vec2 worldPos) {
+	vec2 uv = (worldPos / (2.0 * uTerrainRadius)) + 0.5;
+	float rawMask = texture2D(uPathMask, uv).r;
+	// Shift threshold at boundaries to fray road edges without eroding the interior
+	float noise = (hash(worldPos * 0.08) - 0.5) * uPathEdgeNoiseAmount;
+	return clamp(rawMask - noise, 0.0, 1.0);
 }
 
 void main() {
 	vec2 roadUv = vGroundCoord * uRoadTileFactor;
-	float roadMask = max(samplePathMask(vGroundCoord, uRoadPath0A, uRoadPath0B), samplePathMask(vGroundCoord, uRoadPath1A, uRoadPath1B));
+	float roadMask = sampleBakedPathMask(vGroundCoord);
 	roadMask = clamp(roadMask, 0.0, 1.0);
 
 	vec4 meadowColor = texture2D(uSampler, vTextureCoord);
@@ -77,5 +62,3 @@ void main() {
 	float lighting = 0.35 + diffuse * 1.8;
 	gl_FragColor = vec4(color.rgb * lighting, color.a);
 }
-
-
