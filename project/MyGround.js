@@ -127,19 +127,25 @@ export class MyGround extends CGFobject {
 		this.initBuffers();
 	}
 
+	sampleTerrainHeight(x, z) {
+		const rawRegion = this.regionNoise(x * this.regionFrequency, z * this.regionFrequency);
+		const regionT = (rawRegion + 1.0) * 0.5;
+		const amplitude = this.regionMinAmplitude + regionT * (this.regionMaxAmplitude - this.regionMinAmplitude);
+		const noise = this.hillNoise(x * this.hillFrequency, z * this.hillFrequency);
+		return this.hillBaseHeight + ((noise + 1.0) * 0.5) * this.hillHeight * amplitude;
+	}
+
+	getHeightAt(x, z) {
+		return this.sampleTerrainHeight(x, z);
+	}
+
 	initBuffers() {
 		this.vertices = [0, 0, 0];
 		this.normals = [0, 1, 0];
 		this.texCoords = [0.5, 0.5];
 		this.indices = [];
 		const rowStride = this.slices + 1;
-		const sampleHeight = (x, z) => {
-			const rawRegion = this.regionNoise(x * this.regionFrequency, z * this.regionFrequency);
-			const regionT   = (rawRegion + 1.0) * 0.5;
-			const amplitude = this.regionMinAmplitude + regionT * (this.regionMaxAmplitude - this.regionMinAmplitude);
-			const noise = this.hillNoise(x * this.hillFrequency, z * this.hillFrequency);
-			return this.hillBaseHeight + ((noise + 1.0) * 0.5) * this.hillHeight * amplitude;
-		};
+		const sampleHeight = (x, z) => this.sampleTerrainHeight(x, z);
 		const sampleNormal = (x, z) => {
 			const step = this.hillNormalStep;
 			const left = sampleHeight(x - step, z);

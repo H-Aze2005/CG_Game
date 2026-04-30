@@ -156,8 +156,8 @@ export class MyRocks extends CGFobject {
         this.rockCount = rockCount;
         this.pathSeed = pathSeed;
         this.scatterRadius = terrainRadius * 0.707;
-        this.minScale = 0.45;
-        this.maxScale = 2.8;
+        this.minScale = 0.25;
+        this.maxScale = 4.2;
         this.rockBaseY = 0.5;
         this.textureSets = this.initTextureSets();
         this.shader = new CGFshader(
@@ -200,13 +200,14 @@ export class MyRocks extends CGFobject {
     addRock(rocks, random, index, offsetX, offsetZ) {
         const textureSet = this.textureSets[Math.floor(random() * this.textureSets.length)];
         const rockSeed = `${this.pathSeed}:rock:${index}`;
-        const scale = this.minScale + random() * (this.maxScale - this.minScale);
+        const randomVal = random();
+        const scale = this.minScale + Math.pow(randomVal, 0.6) * (this.maxScale - this.minScale);
 
         rocks.push({
             mesh: new MyRockMesh(this.scene, rockSeed),
             textureSet,
             x: offsetX,
-            y: this.samplePlacementHeight(offsetX, offsetZ, rockSeed),
+            y: this.samplePlacementHeight(offsetX, offsetZ, scale),
             z: offsetZ,
             rotationX: (random() - 0.5) * 0.35,
             rotationY: random() * Math.PI * 2.0,
@@ -216,11 +217,9 @@ export class MyRocks extends CGFobject {
         });
     }
 
-    samplePlacementHeight(x, z, seed) {
-        const terrainNoise = fbm3(x * 0.008 + 5.0, 0.0, z * 0.008 - 3.0, seedToNumber(seed), 4);
-        const terrainHeight = 2.0 + terrainNoise * 10.0;
-        const localVary = fbm3(x * 0.15 + 3.0, 0.5, z * 0.15 + 7.0, seedToNumber(seed) + 41, 2);
-        return terrainHeight + localVary * 1.5;
+    samplePlacementHeight(x, z, scale) {
+        const groundHeight = this.scene.ground?.getHeightAt ? this.scene.ground.getHeightAt(x, z) : 0.0;
+        return groundHeight + scale * 0.18;
     }
 
     display() {
