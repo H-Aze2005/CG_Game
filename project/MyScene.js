@@ -30,7 +30,7 @@ export class MyScene extends CGFscene {
     this.axis = new CGFaxis(this);
     this.skyDome = new MySkyDome(this);
     this.cloudLayer = new MyCloudLayer(this);
-    this.ground = new MyGround(this, 400, 256, 48, this.seed);
+    this.ground = new MyGround(this, 800, 256, 96, this.seed);
     this.haystack = new MyHaystack(this);
 
     // GUI-controlled flags
@@ -44,7 +44,7 @@ export class MyScene extends CGFscene {
 
   setSeed(seed) {
     this.seed = seed;
-    this.ground = new MyGround(this, 400, 256, 48, this.seed);
+    this.ground = new MyGround(this, 800, 256, 96, this.seed);
   }
 
   initLights() {
@@ -61,7 +61,7 @@ export class MyScene extends CGFscene {
     this.camera = new CGFcamera(
       0.6,           // wider FOV for landscape feel
       0.1,
-      2000,
+      20000,
       vec3.fromValues(0, 5, 20),
       vec3.fromValues(0, 2, 0)
     );
@@ -89,13 +89,13 @@ export class MyScene extends CGFscene {
 
     // Sky dome fills the background — scale to cover the whole scene
     this.pushMatrix();
-    this.scale(400, 400, 400);
+    this.scale(800, 800, 800);
     this.skyDome.display();
     this.popMatrix();
 
     // Cloud layer just inside the sky dome
     this.pushMatrix();
-    this.scale(390, 390, 390);
+    this.scale(790, 790, 790);
     if (this.displayClouds) this.cloudLayer.display();
     this.popMatrix();
 
