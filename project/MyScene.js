@@ -71,6 +71,7 @@ export class MyScene extends CGFscene {
   // Called every 50 ms with elapsed time in milliseconds
   update(t) {
     this.cloudLayer.update(t / 1000);
+    this.haystack.update(t);
   }
 
   setDefaultAppearance() {

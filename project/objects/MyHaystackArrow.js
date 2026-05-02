@@ -39,7 +39,7 @@ export class MyHaystackArrow extends CGFobject {
         this.posZ = posZ ?? 0;
         this.scale = scale ?? 1;
         this.haystackLength = haystackLength ?? 5;
-        this.height = 3 * this.scale;
+        this.height = 4 * this.scale;
         this.width = 0.6 * this.scale;
         this.depth = 0.5;
         
@@ -159,6 +159,10 @@ export class MyHaystackArrow extends CGFobject {
         this.initGLBuffers();
     }
 
+    update(t) {
+        this.timeFactor = t;
+    }
+
     display() {
         this.scene.pushMatrix();
         this.scene.translate(-this.depth / 2, 3, this.haystackLength / 2);
@@ -176,7 +180,7 @@ export class MyHaystackArrow extends CGFobject {
         this.arrowTexAlbedo.bind(0);
         this.arrowShader.setUniformsValues({
             uSampler: 0,
-            timeFactor: (this.scene.time ?? 0) / 100 % 100
+            timeFactor: (this.timeFactor ?? 0) / 100 % 100
         });
 
         super.display();
@@ -220,7 +224,7 @@ export class MyHaystackArrowTail extends CGFobject {
             for (let i = 0; i < this.stripeNr; i++) {
                 
                 heightOffset = heightOffset + thicknessOffset + 0.35;
-                thicknessOffset = 0.7 * this.shrinkFactor ** i;
+                thicknessOffset = 1 * this.shrinkFactor ** i;
             
                 this.vertices.push(
                     depthOffset, heightOffset, 0 * this.width,
