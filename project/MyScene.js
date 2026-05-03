@@ -121,5 +121,6 @@ export class MyScene extends CGFscene {
 
     this.haystack.display();
     this.pineTree.display();
+    this.oakTree.display();
   }
 }

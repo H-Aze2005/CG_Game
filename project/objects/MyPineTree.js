@@ -21,7 +21,7 @@ export class MyPineTree extends CGFobject {
     }
 
     initBuffers() {
-        let randomTrunkHeight = Math.floor(Math.random() * 10);
+        let randomTrunkHeight = Math.floor(Math.random() * 20);
         this.trunk = new MyCylinder(this.scene, this.height + randomTrunkHeight, this.trunkRadius);
 
         let randomTilt1 = Math.random() * 10 - 5;
@@ -51,8 +51,8 @@ export class MyPineTree extends CGFobject {
 
         this.trunkShader = new CGFshader(
             this.scene.gl,
-            'shaders/pineTree/trunkPine.vert',
-            'shaders/pineTree/trunkPine.frag'
+            'shaders/tree/trunkPine.vert',
+            'shaders/tree/trunkPine.frag'
         );
         
         // --- LEAVES MATERIAL ---
@@ -70,14 +70,13 @@ export class MyPineTree extends CGFobject {
         
         this.leavesShader = new CGFshader(
             this.scene.gl,
-            'shaders/pineTree/leaves.vert',
-            'shaders/pineTree/leaves.frag'
+            'shaders/tree/leaves.vert',
+            'shaders/tree/leaves.frag'
         );
     }
     
     display() {
         this.scene.pushMatrix();
-        this.scene.translate(0, 0, -10);
         this.scene.translate(this.posX, this.posY, this.posZ);
         
         this.trunkAlbedo.bind(0);
