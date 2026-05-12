@@ -10,7 +10,7 @@ varying vec2 vTextureCoord;
 uniform float timeFactor;
 
 void main() {
-    float translateY = sin(timeFactor) * 0.2;
+    float translateY = sin(timeFactor) * 0.7;
     vec3 offsetWave = vec3(0.0, translateY, 0.0);
 
     gl_Position = uPMatrix * uMVMatrix * vec4(aVertexPosition + offsetWave, 1.0);
