@@ -2,6 +2,8 @@ import { CGFscene, CGFcamera, CGFaxis } from "../lib/CGF.js";
 import { MyHaystack } from "./objects/MyHaystack.js";
 import { MySkyDome } from "./objects/MySkyDome.js";
 import { MyCloudLayer } from "./objects/MyCloudLayer.js";
+import { MyOakTree } from "./objects/MyOakTree.js";
+import { MyPineTree } from "./objects/MyPineTree.js";
 import { MyGround } from "./MyGround.js";
 import { MyRocks } from "./objects/MyRocks.js";
 
@@ -37,6 +39,8 @@ export class MyScene extends CGFscene {
     this.haystack = new MyHaystack(this);
     this.rockCount = 100;
     this.rocks = new MyRocks(this, this.rockCount, this.seed, this.terrainRadius);
+    this.oakTree = new MyOakTree(this);
+    this.pineTree = new MyPineTree(this);
 
     // GUI-controlled flags
     this.displayAxis = false;
@@ -77,6 +81,7 @@ export class MyScene extends CGFscene {
   // Called every 50 ms with elapsed time in milliseconds
   update(t) {
     this.cloudLayer.update(t / 1000);
+    this.haystack.update(t);
   }
 
   setDefaultAppearance() {
@@ -114,11 +119,15 @@ export class MyScene extends CGFscene {
     if (this.displayAxis) this.axis.display();
     if (this.displayNormals) {
         this.haystack.enableNormalViz();
+        this.pineTree.enableNormalViz();
     } else {
         this.haystack.disableNormalViz();
+        this.pineTree.disableNormalViz();
     }
 
     this.haystack.display();
     this.rocks.display();
+    this.pineTree.display();
+    this.oakTree.display();
   }
 }
