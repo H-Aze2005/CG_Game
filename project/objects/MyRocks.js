@@ -155,9 +155,11 @@ export class MyRocks extends CGFobject {
         super(scene);
         this.rockCount = rockCount;
         this.pathSeed = pathSeed;
-        this.scatterRadius = terrainRadius * 0.707;
+        this.scatterRadius = terrainRadius * 0.95;
         this.minScale = 0.25;
         this.maxScale = 4.2;
+        this.pathClearance = 5;
+        this.maxPlacementTries = 50;
         this.rockBaseY = 0.5;
         this.textureSets = this.initTextureSets();
         this.shader = new CGFshader(
@@ -189,12 +191,38 @@ export class MyRocks extends CGFobject {
         const rocks = [];
 
         for (let index = 0; index < this.rockCount; index++) {
-            const offsetX = (random() * 2.0 - 1.0) * this.scatterRadius;
-            const offsetZ = (random() * 2.0 - 1.0) * this.scatterRadius;
+            const placement = this.generatePlacement(random);
+            const offsetX = placement.x;
+            const offsetZ = placement.z;
             this.addRock(rocks, random, index, offsetX, offsetZ);
         }
 
         return rocks;
+    }
+
+    generatePlacement(random) {
+        let x = 0;
+        let z = 0;
+        const radiusSq = this.scatterRadius * this.scatterRadius;
+
+        for (let attempt = 0; attempt < this.maxPlacementTries; attempt++) {
+            x = (random() * 2.0 - 1.0) * this.scatterRadius;
+            z = (random() * 2.0 - 1.0) * this.scatterRadius;
+
+            if (x * x + z * z > radiusSq) {
+                continue;
+            }
+
+            const onPath = this.scene.ground?.isNearPath
+                ? this.scene.ground.isNearPath(x, z, this.pathClearance)
+                : false;
+
+            if (!onPath) {
+                return { x, z };
+            }
+        }
+
+        return { x, z };
     }
 
     addRock(rocks, random, index, offsetX, offsetZ) {

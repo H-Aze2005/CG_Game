@@ -5,6 +5,7 @@ import {
 	buildMST,
 	addIntersectionEdges,
 	buildCatmullRomSplines,
+	createPathMaskCanvas,
 	generatePathMaskTexture,
 } from './MyGroundPaths.js';
 
@@ -109,6 +110,12 @@ export class MyGround extends CGFobject {
 		const mstEdges      = buildMST(networkPoints);
 		const allEdges      = addIntersectionEdges(networkPoints, mstEdges, 4);
 		const splines       = buildCatmullRomSplines(networkPoints, allEdges);
+		this.pathSplines = splines;
+		this.roadWorldWidth = 22;
+		this.pathMaskSize = 2048;
+		this.pathMaskCanvas = createPathMaskCanvas(splines, this.radius, this.pathMaskSize);
+		this.pathMaskContext = this.pathMaskCanvas.getContext('2d');
+		this.pathMaskImageData = this.pathMaskContext.getImageData(0, 0, this.pathMaskSize, this.pathMaskSize);
 		this.pathMaskTexture = generatePathMaskTexture(scene.gl, splines, this.radius, 2048);
 
 		this.shader.setUniformsValues({
@@ -137,6 +144,88 @@ export class MyGround extends CGFobject {
 
 	getHeightAt(x, z) {
 		return this.sampleTerrainHeight(x, z);
+	}
+
+	isOnPath(x, z) {
+		if (!this.pathMaskImageData) {
+			return false;
+		}
+
+		const sample = this.samplePathMask(x, z);
+		return sample > 127;
+	}
+
+	isNearPath(x, z, extraMargin = 0) {
+		if (!this.pathMaskImageData) {
+			return false;
+		}
+
+		const pixelMargin = Math.max(0, Math.ceil((extraMargin / (2 * this.radius)) * this.pathMaskSize));
+		const baseSample = this.samplePathMask(x, z);
+
+		if (baseSample > 127) {
+			return true;
+		}
+
+		if (pixelMargin === 0) {
+			return false;
+		}
+
+		for (let dy = -pixelMargin; dy <= pixelMargin; dy++) {
+			for (let dx = -pixelMargin; dx <= pixelMargin; dx++) {
+				if (dx * dx + dy * dy > pixelMargin * pixelMargin) {
+					continue;
+				}
+
+				const sample = this.samplePathMask(x, z, dx, dy);
+				if (sample > 127) {
+					return true;
+				}
+			}
+		}
+
+		return false;
+	}
+
+	samplePathMask(x, z, pixelOffsetX = 0, pixelOffsetY = 0) {
+		if (!this.pathMaskImageData) {
+			return 0;
+		}
+
+		const radius = this.radius;
+		const size = this.pathMaskSize;
+		const u = (x + radius) / (2 * radius);
+		const v = (radius - z) / (2 * radius);
+
+		if (u < 0 || u > 1 || v < 0 || v > 1) {
+			return 0;
+		}
+
+		const px = Math.min(size - 1, Math.max(0, Math.floor(u * size) + pixelOffsetX));
+		const py = Math.min(size - 1, Math.max(0, Math.floor((1 - v) * size) + pixelOffsetY));
+		const index = (py * size + px) * 4;
+		return this.pathMaskImageData.data[index];
+	}
+
+	pointSegmentDistanceSq(px, pz, ax, az, bx, bz) {
+		const abx = bx - ax;
+		const abz = bz - az;
+		const apx = px - ax;
+		const apz = pz - az;
+		const abLenSq = abx * abx + abz * abz;
+
+		if (abLenSq === 0) {
+			const dx = px - ax;
+			const dz = pz - az;
+			return dx * dx + dz * dz;
+		}
+
+		const t = Math.max(0, Math.min(1, (apx * abx + apz * abz) / abLenSq));
+		const cx = ax + abx * t;
+		const cz = az + abz * t;
+		const dx = px - cx;
+		const dz = pz - cz;
+		return dx * dx + dz * dz;
 	}
 
 	initBuffers() {

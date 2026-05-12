@@ -196,7 +196,7 @@ export function buildCatmullRomSplines(points, edges) {
 	return splines;
 }
 
-export function generatePathMaskTexture(gl, splines, radius, size) {
+export function createPathMaskCanvas(splines, radius, size) {
 	let canvas;
 	if (typeof OffscreenCanvas !== 'undefined') {
 		canvas = new OffscreenCanvas(size, size);
@@ -217,7 +217,7 @@ export function generatePathMaskTexture(gl, splines, radius, size) {
 	ctx.lineJoin = 'round';
 
 	const toCanvas = (x, z) => ({
-		px: (x + radius) / (2 * radius) * size,
+		px: (radius - x) / (2 * radius) * size,
 		py: size - (z + radius) / (2 * radius) * size,
 	});
 
@@ -232,6 +232,12 @@ export function generatePathMaskTexture(gl, splines, radius, size) {
 		}
 		ctx.stroke();
 	}
+
+	return canvas;
+}
+
+export function generatePathMaskTexture(gl, splines, radius, size) {
+	const canvas = createPathMaskCanvas(splines, radius, size);
 
 	const tex = gl.createTexture();
 	gl.bindTexture(gl.TEXTURE_2D, tex);
