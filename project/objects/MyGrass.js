@@ -1,4 +1,4 @@
-import { CGFobject, CGFappearance, CGFtexture } from '../../lib/CGF.js';
+import { CGFobject, CGFshader } from '../../lib/CGF.js';
 import { createSeededRandom } from '../MyGroundPaths.js';
 
 function seedToNumber(seed) {
@@ -115,23 +115,16 @@ export class MyGrass extends CGFobject {
           this.maxDryBladesPerPatch = 16;
           this.pathClearance = 6.0;
           this.time = 0;
+          this.startTime = Date.now() * 0.001;
 
-          this.denseAppearance = new CGFappearance(this.scene);
-          this.denseAppearance.setAmbient(0.18, 0.42, 0.12, 1);
-          this.denseAppearance.setDiffuse(0.34, 0.68, 0.18, 1);
-          this.denseAppearance.setSpecular(0.08, 0.08, 0.08, 1);
-          this.denseAppearance.setShininess(3.0);
-
-          this.dryAppearance = new CGFappearance(this.scene);
-          this.dryAppearance.setAmbient(0.34, 0.30, 0.08, 1);
-          this.dryAppearance.setDiffuse(0.62, 0.52, 0.22, 1);
-          this.dryAppearance.setSpecular(0.05, 0.04, 0.02, 1);
-          this.dryAppearance.setShininess(2.0);
+          this.shader = new CGFshader(this.scene.gl, 'shaders/grass.vert', 'shaders/grass.frag');
 
           this.patchTypes = [
                {
                     name: 'dense',
-                    appearance: this.denseAppearance,
+                    color: [0.22, 0.52, 0.16],
+                    windStrength: 5.0,
+                    windSpeed: 2.0,
                     bladeHeightMin: 2.1,
                     bladeHeightMax: 3.8,
                     bladeWidthMin: 0.06,
@@ -143,7 +136,9 @@ export class MyGrass extends CGFobject {
                },
                {
                     name: 'dry',
-                    appearance: this.dryAppearance,
+                    color: [0.60, 0.50, 0.20],
+                    windStrength: 5.0,
+                    windSpeed: 1.0,
                     bladeHeightMin: 1.0,
                     bladeHeightMax: 2.0,
                     bladeWidthMin: 0.04,
@@ -203,7 +198,9 @@ export class MyGrass extends CGFobject {
 
                     blades.push({
                          type: patchType.name,
-                         appearance: patchType.appearance,
+                         color: patchType.color,
+                         windStrength: patchType.windStrength,
+                         windSpeed: patchType.windSpeed,
                          mesh: this.bladeVariants[Math.floor(random() * this.bladeVariants.length)],
                          x: worldX,
                          y: groundHeight,
@@ -214,8 +211,7 @@ export class MyGrass extends CGFobject {
                          twist: (random() - 0.5) * 0.3,
                          bladeHeight,
                          bladeWidth,
-                         bendPhase: random() * Math.PI * 2.0,
-                         bendStrength: 0.5 + random() * 0.5,
+                         windPhase: random() * Math.PI * 2.0,
                     });
                }
           }
@@ -259,9 +255,20 @@ export class MyGrass extends CGFobject {
                return;
           }
 
-          this.scene.setActiveShader(this.scene.defaultShader);
+          const windTime = Date.now() * 0.001 - this.startTime;
+
+          this.scene.setActiveShader(this.shader);
 
           for (const blade of this.blades) {
+               this.shader.setUniformsValues({
+                    uGrassColor: blade.color,
+                    uWindStrength: blade.windStrength,
+                    uWindSpeed: blade.windSpeed,
+                    uWindPhase: blade.windPhase,
+                    uTime: windTime,
+                    uLightDir: [0.6, 1.0, 0.8],
+               });
+
                this.scene.pushMatrix();
                this.scene.translate(blade.x, blade.y, blade.z);
                this.scene.rotate(blade.yaw, 0, 1, 0);
@@ -270,11 +277,12 @@ export class MyGrass extends CGFobject {
                this.scene.rotate(blade.twist, 0, 1, 0);
                this.scene.scale(blade.bladeWidth, blade.bladeHeight, blade.bladeWidth);
 
-               blade.appearance.apply();
                blade.mesh.display();
 
                this.scene.popMatrix();
           }
+
+          this.scene.setActiveShader(this.scene.defaultShader);
      }
 
      update(t) {
