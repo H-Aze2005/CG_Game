@@ -107,18 +107,53 @@ export class MyGrass extends CGFobject {
           this.scatterRadius = this.terrainRadius * 0.92;
           this.maxPlacementTries = 60;
           this.patchRadius = 8.0;
-          this.minBladesPerPatch = 10;
-          this.maxBladesPerPatch = 40;
+          this.densePatchRadius = 8.5;
+          this.dryPatchRadius = 7.0;
+          this.minDenseBladesPerPatch = 18;
+          this.maxDenseBladesPerPatch = 34;
+          this.minDryBladesPerPatch = 7;
+          this.maxDryBladesPerPatch = 16;
           this.pathClearance = 6.0;
           this.time = 0;
 
-          this.bladeAppearance = new CGFappearance(this.scene);
-          this.bladeAppearance.setAmbient(0.15, 0.3, 0.05, 0.7);
-          this.bladeAppearance.setDiffuse(1, 1, 1, 1);
-          this.bladeAppearance.setSpecular(1, 1, 1, 1);
-          this.bladeAppearance.setShininess(4.0);
-          this.bladeAppearance.setTextureWrap('REPEAT', 'REPEAT');
+          this.denseAppearance = new CGFappearance(this.scene);
+          this.denseAppearance.setAmbient(0.18, 0.42, 0.12, 1);
+          this.denseAppearance.setDiffuse(0.34, 0.68, 0.18, 1);
+          this.denseAppearance.setSpecular(0.08, 0.08, 0.08, 1);
+          this.denseAppearance.setShininess(3.0);
 
+          this.dryAppearance = new CGFappearance(this.scene);
+          this.dryAppearance.setAmbient(0.34, 0.30, 0.08, 1);
+          this.dryAppearance.setDiffuse(0.62, 0.52, 0.22, 1);
+          this.dryAppearance.setSpecular(0.05, 0.04, 0.02, 1);
+          this.dryAppearance.setShininess(2.0);
+
+          this.patchTypes = [
+               {
+                    name: 'dense',
+                    appearance: this.denseAppearance,
+                    bladeHeightMin: 2.1,
+                    bladeHeightMax: 3.8,
+                    bladeWidthMin: 0.06,
+                    bladeWidthMax: 0.10,
+                    bladeTilt: 0.18,
+                    patchRadius: this.densePatchRadius,
+                    minBladesPerPatch: this.minDenseBladesPerPatch,
+                    maxBladesPerPatch: this.maxDenseBladesPerPatch,
+               },
+               {
+                    name: 'dry',
+                    appearance: this.dryAppearance,
+                    bladeHeightMin: 1.0,
+                    bladeHeightMax: 2.0,
+                    bladeWidthMin: 0.04,
+                    bladeWidthMax: 0.07,
+                    bladeTilt: 0.10,
+                    patchRadius: this.dryPatchRadius,
+                    minBladesPerPatch: this.minDryBladesPerPatch,
+                    maxBladesPerPatch: this.maxDryBladesPerPatch,
+               },
+          ];
           this.bladeVariants = this.buildBladeVariants();
           this.blades = this.generateBlades();
      }
@@ -148,24 +183,27 @@ export class MyGrass extends CGFobject {
           const blades = [];
 
           for (let patchIndex = 0; patchIndex < this.patchCount; patchIndex++) {
+               const patchType = this.patchTypes[patchIndex % this.patchTypes.length];
                const patchCenter = this.generatePatchCenter(random);
-               const patchBladeCount = this.minBladesPerPatch + Math.floor(random() * (this.maxBladesPerPatch - this.minBladesPerPatch + 1));
+               const patchBladeCount = patchType.minBladesPerPatch + Math.floor(random() * (patchType.maxBladesPerPatch - patchType.minBladesPerPatch + 1));
 
                for (let bladeIndex = 0; bladeIndex < patchBladeCount; bladeIndex++) {
                     const radialT = Math.pow(random(), 0.72);
                     const angle = random() * Math.PI * 2.0;
-                    const localRadius = this.patchRadius * radialT;
+                    const localRadius = patchType.patchRadius * radialT;
                     const localX = Math.cos(angle) * localRadius;
                     const localZ = Math.sin(angle) * localRadius;
                     const worldX = patchCenter.x + localX;
                     const worldZ = patchCenter.z + localZ;
                     const groundHeight = this.sampleGroundHeight(worldX, worldZ);
-                    const bladeHeight = 1.6 + random() * 2.6;
-                    const bladeWidth = 0.06 + random() * 0.05;
-                    const leanX = (random() - 0.5) * 0.28;
-                    const leanZ = (random() - 0.5) * 0.28;
+                    const bladeHeight = patchType.bladeHeightMin + random() * (patchType.bladeHeightMax - patchType.bladeHeightMin);
+                    const bladeWidth = patchType.bladeWidthMin + random() * (patchType.bladeWidthMax - patchType.bladeWidthMin);
+                    const leanX = (random() - 0.5) * patchType.bladeTilt;
+                    const leanZ = (random() - 0.5) * patchType.bladeTilt;
 
                     blades.push({
+                         type: patchType.name,
+                         appearance: patchType.appearance,
                          mesh: this.bladeVariants[Math.floor(random() * this.bladeVariants.length)],
                          x: worldX,
                          y: groundHeight,
@@ -232,7 +270,7 @@ export class MyGrass extends CGFobject {
                this.scene.rotate(blade.twist, 0, 1, 0);
                this.scene.scale(blade.bladeWidth, blade.bladeHeight, blade.bladeWidth);
 
-               this.bladeAppearance.apply();
+               blade.appearance.apply();
                blade.mesh.display();
 
                this.scene.popMatrix();
