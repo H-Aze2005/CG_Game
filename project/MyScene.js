@@ -6,6 +6,7 @@ import { MyOakTree } from "./objects/MyOakTree.js";
 import { MyPineTree } from "./objects/MyPineTree.js";
 import { MyGround } from "./MyGround.js";
 import { MyRocks } from "./objects/MyRocks.js";
+import { MyGrass } from "./objects/MyGrass.js";
 
 export class MyScene extends CGFscene {
   constructor() {
@@ -41,6 +42,7 @@ export class MyScene extends CGFscene {
     this.rocks = new MyRocks(this, this.rockCount, this.seed, this.terrainRadius);
     this.oakTree = new MyOakTree(this);
     this.pineTree = new MyPineTree(this);
+    this.grass = new MyGrass(this, 1000, this.seed, this.terrainRadius);
 
     // GUI-controlled flags
     this.displayAxis = false;
@@ -56,13 +58,14 @@ export class MyScene extends CGFscene {
     if (this.ground) this.ground.dispose();
     this.ground = new MyGround(this, this.terrainRadius, 256, 96, this.seed);
     this.rocks = new MyRocks(this, this.rockCount, this.seed, this.terrainRadius);
+    this.grass = new MyGrass(this, 200, this.seed, this.terrainRadius);
   }
 
   initLights() {
     // Directional sun light (w=0 → directional, not positional)
     this.lights[0].setPosition(0.40, 0.56, -0.72, 0.0);
     this.lights[0].setDiffuse(1.0, 1.0, 1.0, 1.0);
-    //this.lights[0].setAmbient(1.0, 1.0, 1.0, 1.0);
+    this.lights[0].setAmbient(1.0, 1.0, 1.0, 1.0);
     //this.lights[0].setSpecular(0.5, 0.5, 0.5, 1.0);
     this.lights[0].enable();
     this.lights[0].update();
@@ -82,6 +85,7 @@ export class MyScene extends CGFscene {
   update(t) {
     this.cloudLayer.update(t / 1000);
     this.haystack.update(t);
+    this.grass.update(t / 1000);
   }
 
   setDefaultAppearance() {
@@ -129,5 +133,6 @@ export class MyScene extends CGFscene {
     this.rocks.display();
     this.pineTree.display();
     this.oakTree.display();
+    this.grass.display();
   }
 }
