@@ -4,6 +4,7 @@ import { MyTriangle } from "./MyTriangle.js";
 import { MyParallelogram } from "./MyParallelogram.js";
 import { MyTriangleSmall } from "./MyTriangleSmall.js";
 import { MyTriangleBig } from "./MyTriangleBig.js";
+import { MySilo } from "../MySilo.js";
 
 export class MyBarn extends CGFobject {
     constructor(scene) {
@@ -14,6 +15,7 @@ export class MyBarn extends CGFobject {
         this.triangleSmall = new MyTriangleSmall(scene);
         this.diamond       = new MyDiamond(scene);
         this.parallelogram = new MyParallelogram(scene);
+        this.silo          = new MySilo(scene);
 
         // Red barn body
         this.matBody = new CGFappearance(scene);
@@ -38,14 +40,6 @@ export class MyBarn extends CGFobject {
         this.matDoor.setSpecular(0.3, 0.3, 0.1, 1);
         this.matDoor.setEmission(0.40, 0.33, 0.05, 1);
         this.matDoor.setShininess(20);
-
-        // Blue silo
-        this.matSilo = new CGFappearance(scene);
-        this.matSilo.setAmbient(0.25, 0.45, 0.80, 1);
-        this.matSilo.setDiffuse(0.25, 0.45, 0.80, 1);
-        this.matSilo.setSpecular(0.3, 0.3, 0.5, 1);
-        this.matSilo.setEmission(0.12, 0.22, 0.40, 1);
-        this.matSilo.setShininess(40);
 
         // Orange trim (bright)
         this.matTrim = new CGFappearance(scene);
@@ -268,6 +262,94 @@ export class MyBarn extends CGFobject {
     }
 
     // ---------------------------------------------------------------
+    // Helper: draw the gambrel upper section of the gable face (above y=4).
+    // Gambrel geometry: eave x=±4 y=4, break x=±2 y=6, ridge x=0 y=8.
+    // Fills the pentagon (-4,4),(-2,6),(0,8),(2,6),(4,4) with tangram pieces.
+    // ---------------------------------------------------------------
+    _drawUpperGableFace() {
+        const s = this.scene;
+        const z = 0.002;
+
+        // === LEFT LOWER CORNER: right-triangle (-4,4)(-2,4)(-2,6), RA at (-2,4) ===
+        this.matRoof.apply();
+        s.pushMatrix();
+        s.translate(-3, 5, z);
+        s.scale(-1, 1, 1);
+        this.triangle.display();
+        s.popMatrix();
+
+        // === MIDDLE LOWER STRIP: rectangle x=[-2,2] y=[4,6] — 2 columns ===
+        // Col A: x=[-2,0], center (-1,5)
+        this.matRoof.apply();
+        s.pushMatrix();
+        s.translate(-1, 5, z);
+        s.scale(1, 1, 1);
+        this.triangle.display();
+        s.popMatrix();
+
+        this.matBody.apply();
+        s.pushMatrix();
+        s.translate(-1, 5, z);
+        s.scale(-1, -1, 1);
+        this.triangle.display();
+        s.popMatrix();
+
+        // Col B: x=[0,2], center (1,5)
+        this.matRoof.apply();
+        s.pushMatrix();
+        s.translate(1, 5, z);
+        s.scale(-1, 1, 1);
+        this.triangle.display();
+        s.popMatrix();
+
+        this.matBody.apply();
+        s.pushMatrix();
+        s.translate(1, 5, z);
+        s.scale(1, -1, 1);
+        this.triangle.display();
+        s.popMatrix();
+
+        // === RIGHT LOWER CORNER: right-triangle (2,4)(4,4)(2,6), RA at (2,4) ===
+        this.matBody.apply();
+        s.pushMatrix();
+        s.translate(3, 5, z);
+        s.scale(1, 1, 1);
+        this.triangle.display();
+        s.popMatrix();
+
+        // === UPPER GABLE TRIANGLE: (-2,6)(0,8)(2,6) split vertically at x=0 ===
+        // Left half: RA at (0,6), legs to (-2,6) and (0,8)
+        this.matRoof.apply();
+        s.pushMatrix();
+        s.translate(-1, 7, z);
+        s.scale(-1, 1, 1);
+        this.triangle.display();
+        s.popMatrix();
+
+        // Right half: RA at (0,6), legs to (2,6) and (0,8)
+        this.matBody.apply();
+        s.pushMatrix();
+        s.translate(1, 7, z);
+        s.scale(1, 1, 1);
+        this.triangle.display();
+        s.popMatrix();
+
+        // === ORANGE TRIM along gambrel break line y=6, x=[-2,2] ===
+        this.matTrim.apply();
+        s.pushMatrix();
+        s.translate(0, 6, z * 2);
+        s.scale(2, 0.12, 1);
+        this.triangle.display();
+        s.popMatrix();
+
+        s.pushMatrix();
+        s.translate(0, 6, z * 2);
+        s.scale(-2, -0.12, 1);
+        this.triangle.display();
+        s.popMatrix();
+    }
+
+    // ---------------------------------------------------------------
     // Helper: draw the rectangular side wall in local XY coords.
     // Wall spans local x=[0,10] (depth), y=[0,4] (height).
     // Ten 2×2 cells (5 cols × 2 rows), diagonals alternate \ / \ / \ per row.
@@ -310,37 +392,13 @@ export class MyBarn extends CGFobject {
             s.popMatrix();
         }
 
-        // === GABLE TRIANGLE: base y=4 full-width (x=[0,10]), apex at (5,7) ===
-        this.matRoof.apply();
-        s.pushMatrix();
-        s.translate(5, 4, 0);
-        s.scale(2.5, 1.5, 1);
-        this.triangleBig.display();
-        s.popMatrix();
-    }
-
-    // ---------------------------------------------------------------
-    // Helper: draw a single silo face in local XY, 2 wide × 8 tall.
-    // ---------------------------------------------------------------
-    _drawSiloFace() {
-        const s = this.scene;
-        this.matSilo.apply();
-
-        // 4 diamonds stacked: each centred at x=1, filling x=[0,2] y=[0,8]
-        for (let i = 0; i < 4; i++) {
-            s.pushMatrix();
-            s.translate(1, 2 * i + 1, 0);
-            this.diamond.display();
-            s.popMatrix();
-        }
-
-        // Dome cap
-        this.matTrim.apply();
-        s.pushMatrix();
-        s.translate(1, 8.5, 0);
-        s.scale(0.6, 0.6, 1);
-        this.diamond.display();
-        s.popMatrix();
+        // // === GABLE TRIANGLE: base y=4 full-width (x=[0,10]), apex at (5,8) ===
+        // this.matRoof.apply();
+        // s.pushMatrix();
+        // s.translate(5, 4, 0);
+        // s.scale(2.5, 2.0, 1);
+        // this.triangleBig.display();
+        // s.popMatrix();
     }
 
     // ---------------------------------------------------------------
@@ -349,13 +407,14 @@ export class MyBarn extends CGFobject {
     display() {
         const s = this.scene;
 
-        // Roof slope angle: rise=3 over run=4 → atan2(4,3) ≈ 53.13°
-        const slopeAngle = Math.atan2(4, 3);
+        // Gambrel slope angle: rise=2, run=2 → 45° (both pitches are equal here)
+        const gambrelAngle = Math.PI / 4;
 
         // ============================================================
         // A. FRONT GABLE FACE  (z = 0)
         // ============================================================
         this._drawGableFace();
+        this._drawUpperGableFace();
 
         // ============================================================
         // B. BACK GABLE FACE  (z = −10, mirrored)
@@ -364,35 +423,64 @@ export class MyBarn extends CGFobject {
         s.translate(0, 0, -10);
         s.rotate(Math.PI, 0, 1, 0);
         this._drawGableFace();
+        this._drawUpperGableFace();
         s.popMatrix();
 
         // ============================================================
-        // C. LEFT ROOF SLOPE
-        // Peak at ridge midpoint (0, 7, −5), base on left eave (x=−4, y=4)
+        // C. LEFT ROOF PANEL — rectangle (−4,4,0),(−4,4,−10),(0,8,−10),(0,8,0)
+        // Ridge runs front-to-back at (0,8,z). Split along diagonal into 2 right
+        // triangles using MyTriangle (RA at (-1,-1,0), legs 2 in +X and +Y).
+        //
+        // Each triangle maps via:  T * Rz(α) * Ry(β) * S(sx, sy, 1)
+        //   sx = 5  → z-leg  = 2*5 = 10  (full depth)
+        //   sy = 2√2 → XY-leg = 2*2√2 = 4√2 (slope length from (−4,4) to (0,8))
+        //   shared translate: (−2, 6, −5)  [midpoint of the 4 panel vertices]
+        //
+        // C1: triangle (−4,4,0),(−4,4,−10),(0,8,−10)  RA at (−4,4,−10)
+        // C2: triangle (−4,4,0),(0,8,−10),(0,8,0)     RA at (0,8,0)
         // ============================================================
         this.matRoof.apply();
-        s.pushMatrix();
-        s.translate(-4, 4, -5);
-        s.rotate(-slopeAngle, 0, 0, 1);   // tilt peak toward +X, +Y
-        s.rotate(-Math.PI / 2, 0, 1, 0);  // lay base along Z
-        s.scale(2.5, 2.5, 1);             // base 4→10 (depth), height 2→5 (slope len)
-        this.triangleBig.display();
+
+        s.pushMatrix();                              // C1
+        s.translate(-2, 6, -5);
+        s.rotate(-gambrelAngle, 0, 0, 1);           // Rz(−45°)
+        s.rotate(-Math.PI / 2, 0, 1, 0);            // Ry(−90°): local X → world +Z
+        s.scale(5, 2 * Math.SQRT2, 1);
+        this.triangle.display();
+        s.popMatrix();
+
+        s.pushMatrix();                              // C2
+        s.translate(-2, 6, -5);
+        s.rotate(3 * gambrelAngle, 0, 0, 1);        // Rz(135°)
+        s.rotate(Math.PI / 2, 0, 1, 0);             // Ry(+90°): local X → world −Z
+        s.scale(5, 2 * Math.SQRT2, 1);
+        this.triangle.display();
         s.popMatrix();
 
         // ============================================================
-        // D. RIGHT ROOF SLOPE  (mirror of C)
+        // D. RIGHT ROOF PANEL — rectangle (4,4,0),(4,4,−10),(0,8,−10),(0,8,0)
+        // Mirror of C: flip x-scale so front-face normals point outward (+1,+1,0).
+        // D1: triangle (0,8,0),(4,4,0),(4,4,−10)    RA at (4,4,−10)
+        // D2: triangle (0,8,−10),(4,4,−10),(0,8,0)  RA at (0,8,0) via back face
         // ============================================================
-        this.matRoof.apply();
-        s.pushMatrix();
-        s.translate(4, 4, -5);
-        s.rotate(slopeAngle, 0, 0, 1);    // tilt peak toward −X, +Y
+        s.pushMatrix();                              // D1
+        s.translate(2, 6, -5);
+        s.rotate(gambrelAngle, 0, 0, 1);            // Rz(+45°)
         s.rotate(-Math.PI / 2, 0, 1, 0);
-        s.scale(2.5, 2.5, 1);
-        this.triangleBig.display();
+        s.scale(-5, 2 * Math.SQRT2, 1);             // negative sx flips winding
+        this.triangle.display();
+        s.popMatrix();
+
+        s.pushMatrix();                              // D2
+        s.translate(2, 6, -5);
+        s.rotate(-3 * gambrelAngle, 0, 0, 1);       // Rz(−135°)
+        s.rotate(Math.PI / 2, 0, 1, 0);
+        s.scale(-5, 2 * Math.SQRT2, 1);
+        this.triangle.display();
         s.popMatrix();
 
         // ============================================================
-        // E. LEFT SIDE WALL  (x = −4 plane)
+        // F. LEFT SIDE WALL  (x = −4 plane)
         // Rotate −90° around Y so local +X points along world +Z
         // ============================================================
         s.pushMatrix();
@@ -411,35 +499,11 @@ export class MyBarn extends CGFobject {
         s.popMatrix();
 
         // ============================================================
-        // G. SILO  (x = 4..6, y = 0..8, z = −0.5..−2.5)
-        //    Each face is 2 wide × 8 tall in its local XY plane.
+        // G. SILO  — cylindrical, centred at (5, 0, −1.5), r=1, h=8
         // ============================================================
-
-        // G1 — silo front face (z = −0.5)
         s.pushMatrix();
-        s.translate(4, 0, -0.5);
-        this._drawSiloFace();
-        s.popMatrix();
-
-        // G2 — silo back face (z = −2.5, mirrored)
-        s.pushMatrix();
-        s.translate(6, 0, -2.5);
-        s.rotate(Math.PI, 0, 1, 0);
-        this._drawSiloFace();
-        s.popMatrix();
-
-        // G3 — silo right face (x = 6)
-        s.pushMatrix();
-        s.translate(6, 0, -0.5);
-        s.rotate(Math.PI / 2, 0, 1, 0);
-        this._drawSiloFace();
-        s.popMatrix();
-
-        // G4 — silo left face (x = 4, faces barn wall)
-        s.pushMatrix();
-        s.translate(4, 0, -2.5);
-        s.rotate(-Math.PI / 2, 0, 1, 0);
-        this._drawSiloFace();
+        s.translate(5, -0.3, -1.5);
+        this.silo.display(1, 8);
         s.popMatrix();
     }
 }
