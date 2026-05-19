@@ -22,10 +22,11 @@ export class MyBarn extends CGFobject {
         const texRoof = new CGFtexture(scene, 'textures/barn/roof.jpg');
 
         this.matBody = new CGFappearance(scene);
-        this.matBody.setAmbient(1.0, 1.0, 1.0, 1);
+        this.matBody.setAmbient(1.0, 0.25, 0.25, 1);
         this.matBody.setDiffuse(1.0, 1.0, 1.0, 1);
         this.matBody.setSpecular(0.05, 0.05, 0.05, 1);
         this.matBody.setShininess(5);
+        this.matBody.setEmission(0.35, 0.35, 0.35, 1);
         this.matBody.setTexture(texWall);
         this.matBody.setTextureWrap('REPEAT', 'REPEAT');
 
@@ -34,6 +35,7 @@ export class MyBarn extends CGFobject {
         this.matRoof.setDiffuse(1.0, 1.0, 1.0, 1);
         this.matRoof.setSpecular(0.1, 0.1, 0.1, 1);
         this.matRoof.setShininess(10);
+        this.matRoof.setEmission(0.35, 0.35, 0.35, 1);
         this.matRoof.setTexture(texRoof);
         this.matRoof.setTextureWrap('REPEAT', 'REPEAT');
 
@@ -47,21 +49,6 @@ export class MyBarn extends CGFobject {
         this.matDoor.setTexture(texSteel);
         this.matDoor.setTextureWrap('REPEAT', 'REPEAT');
 
-        this.matTrim = new CGFappearance(scene);
-        this.matTrim.setAmbient(1.0, 1.0, 1.0, 1);
-        this.matTrim.setDiffuse(1.0, 1.0, 1.0, 1);
-        this.matTrim.setSpecular(0.5, 0.5, 0.5, 1);
-        this.matTrim.setShininess(40);
-        this.matTrim.setTexture(texSteel);
-        this.matTrim.setTextureWrap('REPEAT', 'REPEAT');
-
-        this.matTrimDark = new CGFappearance(scene);
-        this.matTrimDark.setAmbient(1.0, 1.0, 1.0, 1);
-        this.matTrimDark.setDiffuse(1.0, 1.0, 1.0, 1);
-        this.matTrimDark.setSpecular(0.5, 0.5, 0.5, 1);
-        this.matTrimDark.setShininess(40);
-        this.matTrimDark.setTexture(texSteel);
-        this.matTrimDark.setTextureWrap('REPEAT', 'REPEAT');
     }
 
     // ---------------------------------------------------------------
@@ -181,10 +168,10 @@ export class MyBarn extends CGFobject {
 
         // === DOOR INTERIOR: 8-triangle star x=[-1,1], y=[0.5,2.5], center (0,1.5) ===
         // Each edge midpoint is the right angle of 2 right-isoceles triangles (legs=1)
-        // whose apices both meet at the center. Alternating matTrim / matTrimDark.
+        // whose apices both meet at the center. Alternating matDoor / matDoor.
 
         // T1: right angle (0,0.5) → legs to (-1,0.5) and (0,1.5)
-        this.matTrim.apply();
+        this.matDoor.apply();
         s.pushMatrix();
         s.translate(-0.5, 1, 0.001);
         s.rotate(Math.PI / 2, 0, 0, 1);
@@ -193,7 +180,7 @@ export class MyBarn extends CGFobject {
         s.popMatrix();
 
         // T2: right angle (0,0.5) → legs to (1,0.5) and (0,1.5)
-        this.matTrimDark.apply();
+        this.matDoor.apply();
         s.pushMatrix();
         s.translate(0.5, 1, 0.001);
         s.scale(0.5, 0.5, 1);
@@ -201,7 +188,7 @@ export class MyBarn extends CGFobject {
         s.popMatrix();
 
         // T3: right angle (1,1.5) → legs to (1,0.5) and (0,1.5)
-        this.matTrim.apply();
+        this.matDoor.apply();
         s.pushMatrix();
         s.translate(0.5, 1, 0.001);
         s.scale(-0.5, -0.5, 1);
@@ -209,7 +196,7 @@ export class MyBarn extends CGFobject {
         s.popMatrix();
 
         // T4: right angle (1,1.5) → legs to (1,2.5) and (0,1.5)
-        this.matTrimDark.apply();
+        this.matDoor.apply();
         s.pushMatrix();
         s.translate(0.5, 2, 0.001);
         s.rotate(Math.PI / 2, 0, 0, 1);
@@ -218,7 +205,7 @@ export class MyBarn extends CGFobject {
         s.popMatrix();
 
         // T5: right angle (0,2.5) → legs to (1,2.5) and (0,1.5)
-        this.matTrim.apply();
+        this.matDoor.apply();
         s.pushMatrix();
         s.translate(0.5, 2, 0.001);
         s.rotate(-Math.PI / 2, 0, 0, 1);
@@ -227,7 +214,7 @@ export class MyBarn extends CGFobject {
         s.popMatrix();
 
         // T6: right angle (0,2.5) → legs to (-1,2.5) and (0,1.5)
-        this.matTrimDark.apply();
+        this.matDoor.apply();
         s.pushMatrix();
         s.translate(-0.5, 2, 0.001);
         s.scale(-0.5, -0.5, 1);
@@ -235,7 +222,7 @@ export class MyBarn extends CGFobject {
         s.popMatrix();
 
         // T7: right angle (-1,1.5) → legs to (-1,2.5) and (0,1.5)
-        this.matTrim.apply();
+        this.matDoor.apply();
         s.pushMatrix();
         s.translate(-0.5, 2, 0.001);
         s.scale(0.5, 0.5, 1);
@@ -243,7 +230,7 @@ export class MyBarn extends CGFobject {
         s.popMatrix();
 
         // T8: right angle (-1,1.5) → legs to (-1,0.5) and (0,1.5)
-        this.matTrimDark.apply();
+        this.matDoor.apply();
         s.pushMatrix();
         s.translate(-0.5, 1, 0.001);
         s.rotate(-Math.PI / 2, 0, 0, 1);
@@ -329,7 +316,7 @@ export class MyBarn extends CGFobject {
         s.popMatrix();
 
         // === ORANGE TRIM along gambrel break line y=6, x=[-2,2] ===
-        this.matTrim.apply();
+        this.matDoor.apply();
         s.pushMatrix();
         s.translate(0, 6, z * 2);
         s.scale(2, 0.12, 1);
