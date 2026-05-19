@@ -13,7 +13,7 @@ export class MyFlower extends CGFobject {
         this.posY = posY ?? 0;
         this.posZ = posZ ?? 0;
         this.height = height ?? 5;
-        this.petalNr = petalNr ?? 5;
+        this.petalNr = petalNr ?? 4;
         this.leafNr = 2;
 
         this.petalColor = petalColor ?? Math.floor(Math.random() * 3);
@@ -24,18 +24,18 @@ export class MyFlower extends CGFobject {
     }
 
     initBuffers() {
-        this.stem = new MyCylinder(this.scene, this.height, 0.15);
-        this.pistil = new MySphere(this.scene, 32, 16);
+        this.stem = new MyCylinder(this.scene, this.height, 0.12);
+        this.pistil = new MySphere(this.scene, 12, 8);
         
         this.petals = [];
         for (let i = 0; i < this.petalNr; i++) {
-            const petal = new MySphere(this.scene, 12, 8);
+            const petal = new MySphere(this.scene, 8, 6);
             this.petals.push(petal);
         }
 
         this.leaves = [];
         for (let i = 0; i < this.leafNr; i++) {
-            const leaf = new MySphere(this.scene, 12, 8);
+            const leaf = new MySphere(this.scene, 8, 6);
             this.leaves.push(leaf);
         }
     }

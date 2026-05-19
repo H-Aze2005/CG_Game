@@ -33,7 +33,7 @@ export class MyOakTree extends CGFobject {
             new MyBranch(this.scene, Math.floor(random() * 15) + 25, this.trunkRadius * 0.4, 0, this.height - 20 - randomHeightOffset, 0, Math.floor(random() * 15) + 45, 240, this.trunkRadius + 0.2, this.trunkMat, this.trunkShader, this.leavesMat, this.leavesShader)
         ];
         this.spheres = [
-            new MySphere(this.scene, 32, 16, false, false),
+            new MySphere(this.scene, 16, 8, false, false),
         ];
     }
 

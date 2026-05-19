@@ -21,8 +21,8 @@ export class MyFlowers extends CGFobject {
 
         for (let index = 0; index < this.flowerCount; index++) {
             const placement = this.generatePlacement(random);
-            const height = 3.5 + random() * 4.5;
-            const petalNr = 4 + Math.floor(random() * 5);
+            const height = 3.0 + random() * 3.0;
+            const petalNr = 3 + Math.floor(random() * 3);
             const petalColor = Math.floor(random() * 3);
             const pistilColor = Math.floor(random() * 2);
 
