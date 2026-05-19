@@ -600,6 +600,11 @@ export class MyBarn extends CGFobject {
         this.silo.display(1, 8);
         s.popMatrix();
 
+        s.pushMatrix();
+        s.translate(5, -0.3, -4.5);
+        this.silo.display(1, 8);
+        s.popMatrix();
+
         // ============================================================
         // H. ANNEX — small building on the left (x=[-8,-4], y=[0,3])
         //    Shifted 3 units back from the front face (z=[-3,-8])
