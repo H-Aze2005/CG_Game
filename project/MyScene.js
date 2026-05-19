@@ -56,14 +56,38 @@ export class MyScene extends CGFscene {
     this.setUpdatePeriod(50);
   }
 
-  setSeed(seed) {
-    this.seed = seed;
+  rebuildGround() {
     if (this.ground) this.ground.dispose();
     this.ground = new MyGround(this, this.terrainRadius, 256, 96, this.seed);
+  }
+
+  rebuildRocks() {
     this.rocks = new MyRocks(this, this.rockCount, this.seed, this.terrainRadius);
+  }
+
+  rebuildTrees() {
     this.trees = new MyTrees(this, this.treeCount, this.seed, this.terrainRadius);
+  }
+
+  rebuildFlowers() {
     this.flowers = new MyFlowers(this, this.flowerCount, this.seed, this.terrainRadius);
+  }
+
+  rebuildGrass() {
     this.grass = new MyGrass(this, this.grassCount, this.seed, this.terrainRadius);
+  }
+
+  rebuildVegetation() {
+    this.rebuildRocks();
+    this.rebuildTrees();
+    this.rebuildFlowers();
+    this.rebuildGrass();
+  }
+
+  setSeed(seed) {
+    this.seed = seed;
+    this.rebuildGround();
+    this.rebuildVegetation();
   }
 
   initLights() {
