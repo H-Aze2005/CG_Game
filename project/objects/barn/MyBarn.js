@@ -5,6 +5,7 @@ import { MyParallelogram } from "./MyParallelogram.js";
 import { MyTriangleSmall } from "./MyTriangleSmall.js";
 import { MyTriangleBig } from "./MyTriangleBig.js";
 import { MySilo } from "../MySilo.js";
+import { MyQuad } from "./MyQuad.js";
 
 export class MyBarn extends CGFobject {
     constructor(scene) {
@@ -12,6 +13,7 @@ export class MyBarn extends CGFobject {
 
         this.triangleBig   = new MyTriangleBig(scene);
         this.triangle      = new MyTriangle(scene);
+        this.quad          = new MyQuad(scene);
         this.triangleSmall = new MyTriangleSmall(scene);
         this.diamond       = new MyDiamond(scene);
         this.parallelogram = new MyParallelogram(scene);
@@ -20,6 +22,8 @@ export class MyBarn extends CGFobject {
         // Textures
         const texWall = new CGFtexture(scene, 'textures/barn/wall.jpg');
         const texRoof = new CGFtexture(scene, 'textures/barn/roof.jpg');
+        const texWindow = new CGFtexture(scene, 'textures/barn/window.jpg');
+        const texSteel = new CGFtexture(scene, 'textures/barn/steel.jpg');
 
         this.matBody = new CGFappearance(scene);
         this.matBody.setAmbient(1.0, 0.25, 0.25, 1);
@@ -39,8 +43,6 @@ export class MyBarn extends CGFobject {
         this.matRoof.setTexture(texRoof);
         this.matRoof.setTextureWrap('REPEAT', 'REPEAT');
 
-        const texSteel = new CGFtexture(scene, 'textures/barn/steel.jpg');
-
         this.matDoor = new CGFappearance(scene);
         this.matDoor.setAmbient(1.0, 1.0, 1.0, 1);
         this.matDoor.setDiffuse(1.0, 1.0, 1.0, 1);
@@ -49,6 +51,14 @@ export class MyBarn extends CGFobject {
         this.matDoor.setTexture(texSteel);
         this.matDoor.setTextureWrap('REPEAT', 'REPEAT');
 
+        this.matGlass = new CGFappearance(scene);
+        this.matGlass.setAmbient(0.45, 0.66, 1.0, 1);
+        this.matGlass.setDiffuse(1.0, 1.0, 1.0, 1);
+        this.matGlass.setSpecular(0.9, 0.9, 1.0, 1);
+        this.matGlass.setEmission(0.3, 0.3, 0.3, 1);
+        this.matGlass.setShininess(120);
+        this.matGlass.setTexture(texWindow);
+        this.matGlass.setTextureWrap('REPEAT', 'REPEAT');
     }
 
     // ---------------------------------------------------------------
@@ -120,6 +130,10 @@ export class MyBarn extends CGFobject {
         s.scale(1.25, 1, 1);
         this.triangle.display();
         s.popMatrix();
+
+        // === WINDOWS on left and right wall panels ===
+        this._drawWindow(-2.75, 2, 0.55, 0.45);
+        this._drawWindow( 2.75, 2, 0.55, 0.45);
 
         // === ABOVE DOOR: x=[-1.5,1.5], y=[3,4] ===
 
@@ -370,8 +384,43 @@ export class MyBarn extends CGFobject {
             s.scale(-1, -1, 1);
             this.triangle.display();
             s.popMatrix();
+
+            // Window in columns 1 and 3 (cx=3 and cx=7), centred vertically
+            if (col === 1 || col === 3) {
+                this._drawWindow(cx, 2, 0.65, 0.55);
+            }
         }
 
+    }
+
+    // ---------------------------------------------------------------
+    // Helper: draw a rectangular window (steel frame + glass pane) in the current
+    // local XY plane. cx/cy = centre, wx/wy = half-extents, z = draw offset.
+    // ---------------------------------------------------------------
+    _drawWindow(cx, cy, wx, wy, z = 0.003) {
+        const s = this.scene;
+        const f = 0.07; // frame border half-thickness
+
+        // Steel frame — slightly larger rectangle
+        this.matDoor.apply();
+        s.pushMatrix();
+        s.translate(cx, cy, z);
+        s.scale(wx + f, wy + f, 1);
+        this.triangle.display();
+        s.popMatrix();
+        s.pushMatrix();
+        s.translate(cx, cy, z);
+        s.scale(-(wx + f), -(wy + f), 1);
+        this.triangle.display();
+        s.popMatrix();
+
+        // Glass pane — single quad so the sky texture maps without a diagonal seam
+        this.matGlass.apply();
+        s.pushMatrix();
+        s.translate(cx, cy, z + 0.001);
+        s.scale(wx, wy, 1);
+        this.quad.display();
+        s.popMatrix();
     }
 
     // ---------------------------------------------------------------
@@ -453,6 +502,8 @@ export class MyBarn extends CGFobject {
         s.scale(-2.5, -1.5, 1);
         this.triangle.display();
         s.popMatrix();
+
+        this._drawWindow(2.5, 1.5, 0.65, 0.5);
         s.popMatrix(); // end left side wall
 
         // ===== LEFT ROOF PANEL — eave (-8,3) → ridge (-6,4.5), depth 5 =====
