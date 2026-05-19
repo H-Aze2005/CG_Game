@@ -169,14 +169,6 @@ export class MyBarn extends CGFobject {
         this.triangle.display();
         s.popMatrix();
 
-        // === GABLE TRIANGLE: base y=4 full-width, apex at (0,7) ===
-        // this.matRoof.apply();
-        // s.pushMatrix();
-        // s.translate(0, 4, 0);
-        // s.scale(2, 1.5, 1);
-        // this.triangleBig.display();
-        // s.popMatrix();
-
         // === DOOR FRAME (yellow): x=[-1.5,1.5], y=[0,3] ===
         this.matDoor.apply();
 
@@ -392,13 +384,129 @@ export class MyBarn extends CGFobject {
             s.popMatrix();
         }
 
-        // // === GABLE TRIANGLE: base y=4 full-width (x=[0,10]), apex at (5,8) ===
-        // this.matRoof.apply();
-        // s.pushMatrix();
-        // s.translate(5, 4, 0);
-        // s.scale(2.5, 2.0, 1);
-        // this.triangleBig.display();
-        // s.popMatrix();
+    }
+
+    // ---------------------------------------------------------------
+    // Helper: draw the annex building attached to the left side (x=-4).
+    // Annex spans x=[-8,-4], y=[0,3], z=[0,-10].
+    // Gable ridge at x=-6, y=4.5. Slope length = 2.5, angle α = atan2(2,1.5).
+    // ---------------------------------------------------------------
+    _drawAnnex() {
+        const s = this.scene;
+        const A = Math.atan2(2, 1.5); // ≈ 53.13° — slope rotation angle
+
+        // ===== FRONT GABLE FACE (z = 0) =====
+        // Rectangle x=[-8,-4] y=[0,3]: center (-6,1.5), half-extents (2,1.5)
+        this.matBody.apply();
+        s.pushMatrix();
+        s.translate(-6, 1.5, 0.002);
+        s.scale(2, 1.5, 1);
+        this.triangle.display();
+        s.popMatrix();
+
+        this.matRoof.apply();
+        s.pushMatrix();
+        s.translate(-6, 1.5, 0.002);
+        s.scale(-2, -1.5, 1);
+        this.triangle.display();
+        s.popMatrix();
+
+        // Gable triangle: base (-8,3)(-4,3), apex (-6,4.5)
+        // MyTriangleBig scale(1,0.75) → base ±2, apex y+1.5
+        this.matRoof.apply();
+        s.pushMatrix();
+        s.translate(-6, 3, 0.002);
+        s.scale(1, 0.75, 1);
+        this.triangleBig.display();
+        s.popMatrix();
+
+        // ===== BACK GABLE FACE (z = -5, mirrored) =====
+        // translate(-12,0,-5) Ry(PI): maps x=-6 center → 6-12=-6 at z=-5 ✓
+        s.pushMatrix();
+        s.translate(-12, 0, -5);
+        s.rotate(Math.PI, 0, 1, 0);
+
+        this.matBody.apply();
+        s.pushMatrix();
+        s.translate(-6, 1.5, 0.002);
+        s.scale(2, 1.5, 1);
+        this.triangle.display();
+        s.popMatrix();
+
+        this.matRoof.apply();
+        s.pushMatrix();
+        s.translate(-6, 1.5, 0.002);
+        s.scale(-2, -1.5, 1);
+        this.triangle.display();
+        s.popMatrix();
+
+        this.matRoof.apply();
+        s.pushMatrix();
+        s.translate(-6, 3, 0.002);
+        s.scale(1, 0.75, 1);
+        this.triangleBig.display();
+        s.popMatrix();
+
+        s.popMatrix(); // end back face
+
+        // ===== LEFT SIDE WALL (x = -8, normal -X) =====
+        s.pushMatrix();
+        s.translate(-8, 0, -5);
+        s.rotate(-Math.PI / 2, 0, 1, 0);
+        // 5×3 rectangle at local x=[0,5] y=[0,3]
+        this.matBody.apply();
+        s.pushMatrix();
+        s.translate(2.5, 1.5, 0);
+        s.scale(2.5, 1.5, 1);
+        this.triangle.display();
+        s.popMatrix();
+
+        this.matRoof.apply();
+        s.pushMatrix();
+        s.translate(2.5, 1.5, 0);
+        s.scale(-2.5, -1.5, 1);
+        this.triangle.display();
+        s.popMatrix();
+        s.popMatrix(); // end left side wall
+
+        // ===== LEFT ROOF PANEL — eave (-8,3) → ridge (-6,4.5), depth 5 =====
+        // Midpoint: (-7, 3.75, -2.5). sx=2.5 (depth/2), sy=1.25 (slope 2.5/2)
+        this.matRoof.apply();
+
+        s.pushMatrix(); // E1: RA at (-8,3,-5)
+        s.translate(-7, 3.75, -2.5);
+        s.rotate(-A, 0, 0, 1);
+        s.rotate(-Math.PI / 2, 0, 1, 0);
+        s.scale(2.5, 1.25, 1);
+        this.triangle.display();
+        s.popMatrix();
+
+        s.pushMatrix(); // E2: RA at (-6,4.5,0)
+        s.translate(-7, 3.75, -2.5);
+        s.rotate(Math.PI - A, 0, 0, 1);
+        s.rotate(Math.PI / 2, 0, 1, 0);
+        s.scale(2.5, 1.25, 1);
+        this.triangle.display();
+        s.popMatrix();
+
+        // ===== RIGHT ROOF PANEL — ridge (-6,4.5) → eave (-4,3), depth 5 =====
+        // Midpoint: (-5, 3.75, -2.5). Negative sx flips winding for outward normal.
+
+        s.pushMatrix(); // F1: RA at (-4,3,-5)
+        s.translate(-5, 3.75, -2.5);
+        s.rotate(A, 0, 0, 1);
+        s.rotate(-Math.PI / 2, 0, 1, 0);
+        s.scale(-2.5, 1.25, 1);
+        this.triangle.display();
+        s.popMatrix();
+
+        s.pushMatrix(); // F2: RA at (-6,4.5,0)
+        s.translate(-5, 3.75, -2.5);
+        s.rotate(A - Math.PI, 0, 0, 1);
+        s.rotate(Math.PI / 2, 0, 1, 0);
+        s.scale(-2.5, 1.25, 1);
+        this.triangle.display();
+        s.popMatrix();
     }
 
     // ---------------------------------------------------------------
@@ -504,6 +612,15 @@ export class MyBarn extends CGFobject {
         s.pushMatrix();
         s.translate(5, -0.3, -1.5);
         this.silo.display(1, 8);
+        s.popMatrix();
+
+        // ============================================================
+        // H. ANNEX — small building on the left (x=[-8,-4], y=[0,3])
+        //    Shifted 3 units back from the front face (z=[-3,-8])
+        // ============================================================
+        s.pushMatrix();
+        s.translate(0, 0, -3);
+        this._drawAnnex();
         s.popMatrix();
     }
 }
