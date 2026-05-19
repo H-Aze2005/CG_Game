@@ -106,7 +106,7 @@ export class MyScene extends CGFscene {
     this.ground.display();
 
     this.pushMatrix();
-    this.translate(-5, 10, -8);
+    this.translate(-5, 3, -8);
     this.scale(10, 10, 10);
     this.barn.display();
     this.popMatrix();

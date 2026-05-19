@@ -597,6 +597,7 @@ export class MyBarn extends CGFobject {
         // ============================================================
         s.pushMatrix();
         s.translate(5, -0.3, -1.5);
+        s.scale(1.0, 0.9, 1.0);
         this.silo.display(1, 8);
         s.popMatrix();
 
