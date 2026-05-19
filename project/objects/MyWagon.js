@@ -30,14 +30,47 @@ export class MyWagon extends CGFobject {
     }
 
     initMat() {
+        this.planksTexAlbedo    = new CGFtexture(this.scene, 'textures/wagon/agedplanks1-albedo.png');
+        this.planksTexNormal    = new CGFtexture(this.scene, 'textures/wagon/agedplanks1-normal4-ogl.png');
+
+        this.planksMat = new CGFappearance(this.scene);
+        this.planksMat.setAmbient(1, 1, 1, 1);
+        this.planksMat.setDiffuse(1, 1, 1, 1);
+        this.planksMat.setSpecular(1, 1, 1, 1);
+        this.planksMat.setShininess(10.0);
+        this.planksMat.setTexture(this.planksTexAlbedo);
+        this.planksMat.setTextureWrap('REPEAT', 'REPEAT');
+        
+        this.planksShader = new CGFshader(
+            this.scene.gl,
+            'shaders/wagon/wagon.vert',
+            'shaders/wagon/wagon.frag'
+        );
     }
     
     display() {
         this.scene.pushMatrix();
         this.scene.translate(this.posX, this.posY, this.posZ);
+
+        this.scene.setActiveShader(this.planksShader);
+
+        this.planksTexAlbedo.bind(0);
+        this.planksTexNormal.bind(1);
+
+        const light = this.scene.lights[0];
+        const lightPos = [light.position[0], light.position[1], light.position[2]];
+
+        this.planksShader.setUniformsValues({
+            uSampler:   0,
+            uNormalMap: 1,
+            uLightDir:  lightPos,
+        });
+
         for (let side of this.sides) {
             side.display();
         }
+
+        this.scene.setActiveShader(this.scene.defaultShader);
         this.scene.popMatrix();
     }
 
@@ -90,7 +123,7 @@ export class MyWoodenPlanks extends CGFobject {
             0, 0, 1
         ];
 
-        this.texCoord = [
+        this.texCoords = [
             0, 0,
             1, 0,
             1, 1,
