@@ -24,13 +24,13 @@ export class MyPineTree extends CGFobject {
         let randomTrunkHeight = Math.floor(Math.random() * 20);
         this.trunk = new MyCylinder(this.scene, this.height + randomTrunkHeight, this.trunkRadius);
 
-        let randomTilt1 = Math.random() * 10 - 5;
-        let randomTilt2 = Math.random() * 10 - 5;
-        let randomTilt3 = Math.random() * 10 - 5;
+        let randomTilt1 = Math.random() * 6 - 3;
+        let randomTilt2 = Math.random() * 6 - 3;
+        let randomTilt3 = Math.random() * 6 - 3;
         this.cones = [
-            new MyCone(this.scene, this.height / 2, this.leavesRadius, 0, this.height * 0.6 + randomTrunkHeight, 0, randomTilt1),
-            new MyCone(this.scene, this.height / 3, this.leavesRadius * 0.8, 0, this.height + randomTrunkHeight, 0, randomTilt2),
-            new MyCone(this.scene, this.height / 4, this.leavesRadius * 0.6, 0, this.height * 1.3 + randomTrunkHeight, 0, randomTilt3)
+            new MyCone(this.scene, this.height * 0.55, this.leavesRadius * 0.4, 0, (this.height + randomTrunkHeight) * 1.70, 0, randomTilt3),
+            new MyCone(this.scene, this.height * 0.65, this.leavesRadius * 0.6, 0, (this.height + randomTrunkHeight) * 1.30, 0, randomTilt2),
+            new MyCone(this.scene, this.height * 0.75, this.leavesRadius * 0.8, 0, (this.height + randomTrunkHeight) * 0.80, 0, randomTilt1)
         ];
     }
 

@@ -4,6 +4,7 @@ import { MySkyDome } from "./objects/MySkyDome.js";
 import { MyCloudLayer } from "./objects/MyCloudLayer.js";
 import { MyOakTree } from "./objects/MyOakTree.js";
 import { MyPineTree } from "./objects/MyPineTree.js";
+import { MyFlower } from "./objects/MyFlower.js";
 import { MyGround } from "./MyGround.js";
 import { MyRocks } from "./objects/MyRocks.js";
 import { MyGrass } from "./objects/MyGrass.js";
@@ -42,6 +43,9 @@ export class MyScene extends CGFscene {
     this.rocks = new MyRocks(this, this.rockCount, this.seed, this.terrainRadius);
     this.oakTree = new MyOakTree(this);
     this.pineTree = new MyPineTree(this);
+    this.flower1 = new MyFlower(this, -5, 20, 10, 5, 5);
+    this.flower2 = new MyFlower(this, 0, 20, 10, 10, 3);
+    this.flower3 = new MyFlower(this, 5, 20, 10, 7, 8);
     this.grass = new MyGrass(this, 1000, this.seed, this.terrainRadius);
 
     // GUI-controlled flags
@@ -122,17 +126,14 @@ export class MyScene extends CGFscene {
 
     if (this.displayAxis) this.axis.display();
     if (this.displayNormals) {
-        this.haystack.enableNormalViz();
-        this.pineTree.enableNormalViz();
     } else {
-        this.haystack.disableNormalViz();
-        this.pineTree.disableNormalViz();
     }
 
     this.haystack.display();
     this.rocks.display();
-    this.pineTree.display();
-    this.oakTree.display();
+    this.flower1.display();
+    this.flower2.display();
+    this.flower3.display();
     this.grass.display();
   }
 }
