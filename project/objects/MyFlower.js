@@ -6,7 +6,7 @@ import { MySphere } from "./MySphere.js";
  * Flower: 
  */
 export class MyFlower extends CGFobject {
-    constructor(scene, posX, posY, posZ, height, petalNr) {
+    constructor(scene, posX, posY, posZ, height, petalNr, petalColor = null, pistilColor = null) {
         super(scene);
 
         this.posX = posX ?? 0;
@@ -16,11 +16,11 @@ export class MyFlower extends CGFobject {
         this.petalNr = petalNr ?? 5;
         this.leafNr = 2;
 
-        let petalColor = Math.floor(Math.random() * 3);
-        let pistilColor = Math.floor(Math.random() * 2);
+        this.petalColor = petalColor ?? Math.floor(Math.random() * 3);
+        this.pistilColor = pistilColor ?? Math.floor(Math.random() * 2);
 
         this.initBuffers();
-        this.initMat(petalColor, pistilColor);
+        this.initMat(this.petalColor, this.pistilColor);
     }
 
     initBuffers() {

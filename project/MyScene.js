@@ -2,12 +2,11 @@ import { CGFscene, CGFcamera, CGFaxis } from "../lib/CGF.js";
 import { MyHaystack } from "./objects/MyHaystack.js";
 import { MySkyDome } from "./objects/MySkyDome.js";
 import { MyCloudLayer } from "./objects/MyCloudLayer.js";
-import { MyOakTree } from "./objects/MyOakTree.js";
-import { MyPineTree } from "./objects/MyPineTree.js";
-import { MyFlower } from "./objects/MyFlower.js";
 import { MyGround } from "./MyGround.js";
 import { MyRocks } from "./objects/MyRocks.js";
 import { MyGrass } from "./objects/MyGrass.js";
+import { MyTrees } from "./objects/MyTrees.js";
+import { MyFlowers } from "./objects/MyFlowers.js";
 
 export class MyScene extends CGFscene {
   constructor() {
@@ -32,6 +31,10 @@ export class MyScene extends CGFscene {
     this.enableTextures(true);
 
     this.terrainRadius = 800;
+    this.rockCount = 50;
+    this.treeCount = 5;
+    this.flowerCount = 20;
+    this.grassCount = 100;
 
     // Scene objects
     this.axis = new CGFaxis(this);
@@ -39,14 +42,10 @@ export class MyScene extends CGFscene {
     this.cloudLayer = new MyCloudLayer(this);
     this.ground = new MyGround(this, this.terrainRadius, 256, 96, this.seed);
     this.haystack = new MyHaystack(this);
-    this.rockCount = 100;
     this.rocks = new MyRocks(this, this.rockCount, this.seed, this.terrainRadius);
-    this.oakTree = new MyOakTree(this);
-    this.pineTree = new MyPineTree(this);
-    this.flower1 = new MyFlower(this, -5, 20, 10, 5, 5);
-    this.flower2 = new MyFlower(this, 0, 20, 10, 10, 3);
-    this.flower3 = new MyFlower(this, 5, 20, 10, 7, 8);
-    this.grass = new MyGrass(this, 1000, this.seed, this.terrainRadius);
+    this.trees = new MyTrees(this, this.treeCount, this.seed, this.terrainRadius);
+    this.flowers = new MyFlowers(this, this.flowerCount, this.seed, this.terrainRadius);
+    this.grass = new MyGrass(this, this.grassCount, this.seed, this.terrainRadius);
 
     // GUI-controlled flags
     this.displayAxis = false;
@@ -62,7 +61,9 @@ export class MyScene extends CGFscene {
     if (this.ground) this.ground.dispose();
     this.ground = new MyGround(this, this.terrainRadius, 256, 96, this.seed);
     this.rocks = new MyRocks(this, this.rockCount, this.seed, this.terrainRadius);
-    this.grass = new MyGrass(this, 200, this.seed, this.terrainRadius);
+    this.trees = new MyTrees(this, this.treeCount, this.seed, this.terrainRadius);
+    this.flowers = new MyFlowers(this, this.flowerCount, this.seed, this.terrainRadius);
+    this.grass = new MyGrass(this, this.grassCount, this.seed, this.terrainRadius);
   }
 
   initLights() {
@@ -131,9 +132,8 @@ export class MyScene extends CGFscene {
 
     this.haystack.display();
     this.rocks.display();
-    this.flower1.display();
-    this.flower2.display();
-    this.flower3.display();
+    this.trees.display();
+    this.flowers.display();
     this.grass.display();
   }
 }
