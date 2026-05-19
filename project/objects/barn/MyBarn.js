@@ -1,4 +1,4 @@
-import { CGFobject, CGFappearance } from '../../../lib/CGF.js';
+import { CGFobject, CGFappearance, CGFtexture } from '../../../lib/CGF.js';
 import { MyDiamond } from "./MyDiamond.js";
 import { MyTriangle } from "./MyTriangle.js";
 import { MyParallelogram } from "./MyParallelogram.js";
@@ -17,45 +17,61 @@ export class MyBarn extends CGFobject {
         this.parallelogram = new MyParallelogram(scene);
         this.silo          = new MySilo(scene);
 
-        // Red barn body
+        // Textures
+        const texWall = new CGFtexture(scene, 'textures/barn/wall.jpg');
+        const texRoof = new CGFtexture(scene, 'textures/barn/roof.jpg');
+
+        // Red barn siding — texture tinted slightly warm red
         this.matBody = new CGFappearance(scene);
-        this.matBody.setAmbient(0.75, 0.10, 0.10, 1);
-        this.matBody.setDiffuse(0.75, 0.10, 0.10, 1);
-        this.matBody.setSpecular(0.2, 0.1, 0.1, 1);
-        this.matBody.setEmission(0.35, 0.05, 0.05, 1);
-        this.matBody.setShininess(20);
+        this.matBody.setAmbient(0.9, 0.8, 0.8, 1);
+        this.matBody.setDiffuse(0.9, 0.8, 0.8, 1);
+        this.matBody.setSpecular(0.05, 0.05, 0.05, 1);
+        this.matBody.setShininess(5);
+        this.matBody.setEmission(0.05, 0.04, 0.03, 1);
+        this.matBody.setTexture(texWall);
+        this.matBody.setTextureWrap('REPEAT', 'REPEAT');
 
-        // Darker red roof
+        // Roof — darker tint
         this.matRoof = new CGFappearance(scene);
-        this.matRoof.setAmbient(0.50, 0.06, 0.06, 1);
-        this.matRoof.setDiffuse(0.50, 0.06, 0.06, 1);
-        this.matRoof.setSpecular(0.2, 0.1, 0.1, 1);
-        this.matRoof.setEmission(0.22, 0.03, 0.03, 1);
-        this.matRoof.setShininess(20);
+        this.matRoof.setAmbient(0.7, 0.7, 0.7, 1);
+        this.matRoof.setDiffuse(0.7, 0.7, 0.7, 1);
+        this.matRoof.setSpecular(0.1, 0.1, 0.1, 1);
+        this.matRoof.setShininess(10);
+        this.matRoof.setEmission(0.04, 0.04, 0.04, 1);
+        this.matRoof.setTexture(texRoof);
+        this.matRoof.setTextureWrap('REPEAT', 'REPEAT');
 
-        // Yellow door / trim
+        const texSteel = new CGFtexture(scene, 'textures/barn/steel.jpg');
+
+        // Yellow door frame — steel tinted gold
         this.matDoor = new CGFappearance(scene);
-        this.matDoor.setAmbient(0.90, 0.75, 0.10, 1);
-        this.matDoor.setDiffuse(0.90, 0.75, 0.10, 1);
-        this.matDoor.setSpecular(0.3, 0.3, 0.1, 1);
-        this.matDoor.setEmission(0.40, 0.33, 0.05, 1);
-        this.matDoor.setShininess(20);
+        this.matDoor.setAmbient(1.0, 0.85, 0.15, 1);
+        this.matDoor.setDiffuse(1.0, 0.85, 0.15, 1);
+        this.matDoor.setSpecular(0.5, 0.4, 0.1, 1);
+        this.matDoor.setEmission(0.25, 0.20, 0.03, 1);
+        this.matDoor.setShininess(40);
+        this.matDoor.setTexture(texSteel);
+        this.matDoor.setTextureWrap('REPEAT', 'REPEAT');
 
-        // Orange trim (bright)
+        // Orange trim (bright) — steel tinted orange
         this.matTrim = new CGFappearance(scene);
-        this.matTrim.setAmbient(0.90, 0.40, 0.05, 1);
-        this.matTrim.setDiffuse(0.90, 0.40, 0.05, 1);
-        this.matTrim.setSpecular(0.3, 0.2, 0.1, 1);
-        this.matTrim.setEmission(0.40, 0.18, 0.02, 1);
-        this.matTrim.setShininess(20);
+        this.matTrim.setAmbient(1.0, 0.45, 0.05, 1);
+        this.matTrim.setDiffuse(1.0, 0.45, 0.05, 1);
+        this.matTrim.setSpecular(0.5, 0.3, 0.1, 1);
+        this.matTrim.setEmission(0.25, 0.11, 0.01, 1);
+        this.matTrim.setShininess(40);
+        this.matTrim.setTexture(texSteel);
+        this.matTrim.setTextureWrap('REPEAT', 'REPEAT');
 
-        // Orange trim (dark) — alternate shade for door interior pinwheel
+        // Orange trim (dark) — steel tinted dark orange
         this.matTrimDark = new CGFappearance(scene);
-        this.matTrimDark.setAmbient(0.60, 0.20, 0.02, 1);
-        this.matTrimDark.setDiffuse(0.60, 0.20, 0.02, 1);
-        this.matTrimDark.setSpecular(0.2, 0.1, 0.05, 1);
-        this.matTrimDark.setEmission(0.28, 0.09, 0.01, 1);
-        this.matTrimDark.setShininess(20);
+        this.matTrimDark.setAmbient(0.65, 0.22, 0.02, 1);
+        this.matTrimDark.setDiffuse(0.65, 0.22, 0.02, 1);
+        this.matTrimDark.setSpecular(0.4, 0.2, 0.05, 1);
+        this.matTrimDark.setEmission(0.18, 0.06, 0.01, 1);
+        this.matTrimDark.setShininess(40);
+        this.matTrimDark.setTexture(texSteel);
+        this.matTrimDark.setTextureWrap('REPEAT', 'REPEAT');
     }
 
     // ---------------------------------------------------------------
@@ -68,15 +84,14 @@ export class MyBarn extends CGFobject {
         // === LEFT WALL: x=[-4,-1.5], y=[0,4] ===
         // Two rows of height 2, each row split diagonally into dark + body halves.
 
-        // Bottom row (y=[0,2]) dark: right angle at (-4,0), legs → (-1.5,0) and (-4,2)
-        this.matRoof.apply();
+        // Bottom row (y=[0,2]): two halves of the rectangle, both wall texture
+        this.matBody.apply();
         s.pushMatrix();
         s.translate(-2.75, 1, 0);
         s.scale(1.25, 1, 1);
         this.triangle.display();
         s.popMatrix();
 
-        // Bottom row body: right angle at (-1.5,2), legs → (-4,2) and (-1.5,0)
         this.matBody.apply();
         s.pushMatrix();
         s.translate(-2.75, 1, 0);
@@ -84,49 +99,44 @@ export class MyBarn extends CGFobject {
         this.triangle.display();
         s.popMatrix();
 
-        // Top row (y=[2,4]) dark: right angle at (-4,4), legs → (-1.5,4) and (-4,2)
-        this.matRoof.apply();
-        s.pushMatrix();
-        s.translate(-2.75, 3, 0);
-        s.scale(1.25, -1, 1);
-        this.triangle.display();
-        s.popMatrix();
-
-        // Top row body: right angle at (-1.5,2), legs → (-4,2) and (-1.5,4)
+        // Top row (y=[2,4])
         this.matBody.apply();
         s.pushMatrix();
         s.translate(-2.75, 3, 0);
-        s.scale(-1.25, 1, 1);
+        s.scale(1.25, 1, 1);
         this.triangle.display();
         s.popMatrix();
 
-        // === RIGHT WALL: x=[1.5,4], y=[0,4] (mirror of left) ===
-
-        // Bottom row dark: right angle at (4,0), legs → (1.5,0) and (4,2)
-        this.matRoof.apply();
+        this.matBody.apply();
         s.pushMatrix();
-        s.translate(2.75, 1, 0);
-        s.scale(-1.25, 1, 1);
+        s.translate(-2.75, 3, 0);
+        s.scale(-1.25, -1, 1);
         this.triangle.display();
         s.popMatrix();
 
-        // Bottom row body: right angle at (1.5,2), legs → (4,2) and (1.5,0)
+        // === RIGHT WALL: x=[1.5,4], y=[0,4] ===
+
         this.matBody.apply();
         s.pushMatrix();
         s.translate(2.75, 1, 0);
-        s.scale(1.25, -1, 1);
+        s.scale(1.25, 1, 1);
         this.triangle.display();
         s.popMatrix();
 
-        // Top row dark: right angle at (4,4), legs → (1.5,4) and (4,2)
-        this.matRoof.apply();
+        this.matBody.apply();
+        s.pushMatrix();
+        s.translate(2.75, 1, 0);
+        s.scale(-1.25, -1, 1);
+        this.triangle.display();
+        s.popMatrix();
+
+        this.matBody.apply();
         s.pushMatrix();
         s.translate(2.75, 3, 0);
         s.scale(-1.25, -1, 1);
         this.triangle.display();
         s.popMatrix();
 
-        // Top row body: right angle at (1.5,2), legs → (4,2) and (1.5,4)
         this.matBody.apply();
         s.pushMatrix();
         s.translate(2.75, 3, 0);
@@ -135,17 +145,14 @@ export class MyBarn extends CGFobject {
         s.popMatrix();
 
         // === ABOVE DOOR: x=[-1.5,1.5], y=[3,4] ===
-        // Two 1.5×1 rectangles, each split diagonally, meeting in a V above the door.
 
-        // Left rect dark: right angle at (-1.5,3) → (-1.5,4) and (0,3)
-        this.matRoof.apply();
+        this.matBody.apply();
         s.pushMatrix();
         s.translate(-0.75, 3.5, 0);
         s.scale(0.75, 0.5, 1);
         this.triangle.display();
         s.popMatrix();
 
-        // Left rect body: right angle at (0,4) → (0,3) and (-1.5,4)
         this.matBody.apply();
         s.pushMatrix();
         s.translate(-0.75, 3.5, 0);
@@ -153,19 +160,17 @@ export class MyBarn extends CGFobject {
         this.triangle.display();
         s.popMatrix();
 
-        // Right rect dark: right angle at (1.5,3) → (1.5,4) and (0,3)
-        this.matRoof.apply();
-        s.pushMatrix();
-        s.translate(0.75, 3.5, 0);
-        s.scale(-0.75, 0.5, 1);
-        this.triangle.display();
-        s.popMatrix();
-
-        // Right rect body: right angle at (0,4) → (0,3) and (1.5,4)
         this.matBody.apply();
         s.pushMatrix();
         s.translate(0.75, 3.5, 0);
-        s.scale(0.75, -0.5, 1);
+        s.scale(0.75, 0.5, 1);
+        this.triangle.display();
+        s.popMatrix();
+
+        this.matBody.apply();
+        s.pushMatrix();
+        s.translate(0.75, 3.5, 0);
+        s.scale(-0.75, -0.5, 1);
         this.triangle.display();
         s.popMatrix();
 
@@ -192,7 +197,8 @@ export class MyBarn extends CGFobject {
         this.matTrim.apply();
         s.pushMatrix();
         s.translate(-0.5, 1, 0.001);
-        s.scale(-0.5, 0.5, 1);
+        s.rotate(Math.PI / 2, 0, 0, 1);
+        s.scale(0.5, 0.5, 1);
         this.triangle.display();
         s.popMatrix();
 
@@ -216,7 +222,8 @@ export class MyBarn extends CGFobject {
         this.matTrimDark.apply();
         s.pushMatrix();
         s.translate(0.5, 2, 0.001);
-        s.scale(-0.5, 0.5, 1);
+        s.rotate(Math.PI / 2, 0, 0, 1);
+        s.scale(0.5, 0.5, 1);
         this.triangle.display();
         s.popMatrix();
 
@@ -224,7 +231,8 @@ export class MyBarn extends CGFobject {
         this.matTrim.apply();
         s.pushMatrix();
         s.translate(0.5, 2, 0.001);
-        s.scale(0.5, -0.5, 1);
+        s.rotate(-Math.PI / 2, 0, 0, 1);
+        s.scale(0.5, 0.5, 1);
         this.triangle.display();
         s.popMatrix();
 
@@ -248,7 +256,8 @@ export class MyBarn extends CGFobject {
         this.matTrimDark.apply();
         s.pushMatrix();
         s.translate(-0.5, 1, 0.001);
-        s.scale(0.5, -0.5, 1);
+        s.rotate(-Math.PI / 2, 0, 0, 1);
+        s.scale(0.5, 0.5, 1);
         this.triangle.display();
         s.popMatrix();
     }
@@ -263,16 +272,18 @@ export class MyBarn extends CGFobject {
         const z = 0.002;
 
         // === LEFT LOWER CORNER: right-triangle (-4,4)(-2,4)(-2,6), RA at (-2,4) ===
-        this.matRoof.apply();
+        // Rz(90°) rotates the triangle so RA lands at bottom, avoiding sign-flip winding issue
+        this.matBody.apply();
         s.pushMatrix();
         s.translate(-3, 5, z);
-        s.scale(-1, 1, 1);
+        s.rotate(Math.PI / 2, 0, 0, 1);
+        s.scale(1, 1, 1);
         this.triangle.display();
         s.popMatrix();
 
         // === MIDDLE LOWER STRIP: rectangle x=[-2,2] y=[4,6] — 2 columns ===
         // Col A: x=[-2,0], center (-1,5)
-        this.matRoof.apply();
+        this.matBody.apply();
         s.pushMatrix();
         s.translate(-1, 5, z);
         s.scale(1, 1, 1);
@@ -287,17 +298,17 @@ export class MyBarn extends CGFobject {
         s.popMatrix();
 
         // Col B: x=[0,2], center (1,5)
-        this.matRoof.apply();
+        this.matBody.apply();
         s.pushMatrix();
         s.translate(1, 5, z);
-        s.scale(-1, 1, 1);
+        s.scale(1, 1, 1);
         this.triangle.display();
         s.popMatrix();
 
         this.matBody.apply();
         s.pushMatrix();
         s.translate(1, 5, z);
-        s.scale(1, -1, 1);
+        s.scale(-1, -1, 1);
         this.triangle.display();
         s.popMatrix();
 
@@ -310,11 +321,12 @@ export class MyBarn extends CGFobject {
         s.popMatrix();
 
         // === UPPER GABLE TRIANGLE: (-2,6)(0,8)(2,6) split vertically at x=0 ===
-        // Left half: RA at (0,6), legs to (-2,6) and (0,8)
-        this.matRoof.apply();
+        // Left half: RA at (0,6), legs to (-2,6) and (0,8) — Rz(90°) avoids sign-flip
+        this.matBody.apply();
         s.pushMatrix();
         s.translate(-1, 7, z);
-        s.scale(-1, 1, 1);
+        s.rotate(Math.PI / 2, 0, 0, 1);
+        s.scale(1, 1, 1);
         this.triangle.display();
         s.popMatrix();
 
@@ -351,35 +363,34 @@ export class MyBarn extends CGFobject {
 
         for (let col = 0; col < 5; col++) {
             const cx = 2 * col + 1;
-            const flip = (col % 2 === 1); // alternate diagonal direction each column
 
-            // Bottom row (y=[0,2])
-            this.matRoof.apply();
+            // Bottom row (y=[0,2]): scale(+,+) and scale(-,-) always give front-face normals
+            this.matBody.apply();
             s.pushMatrix();
             s.translate(cx, 1, 0);
-            s.scale(flip ? -1 : 1, 1, 1);
+            s.scale(1, 1, 1);
             this.triangle.display();
             s.popMatrix();
 
             this.matBody.apply();
             s.pushMatrix();
             s.translate(cx, 1, 0);
-            s.scale(flip ? 1 : -1, -1, 1);
+            s.scale(-1, -1, 1);
             this.triangle.display();
             s.popMatrix();
 
             // Top row (y=[2,4])
-            this.matRoof.apply();
+            this.matBody.apply();
             s.pushMatrix();
             s.translate(cx, 3, 0);
-            s.scale(flip ? -1 : 1, -1, 1);
+            s.scale(1, 1, 1);
             this.triangle.display();
             s.popMatrix();
 
             this.matBody.apply();
             s.pushMatrix();
             s.translate(cx, 3, 0);
-            s.scale(flip ? 1 : -1, 1, 1);
+            s.scale(-1, -1, 1);
             this.triangle.display();
             s.popMatrix();
         }
@@ -404,7 +415,7 @@ export class MyBarn extends CGFobject {
         this.triangle.display();
         s.popMatrix();
 
-        this.matRoof.apply();
+        this.matBody.apply();
         s.pushMatrix();
         s.translate(-6, 1.5, 0.002);
         s.scale(-2, -1.5, 1);
@@ -412,8 +423,7 @@ export class MyBarn extends CGFobject {
         s.popMatrix();
 
         // Gable triangle: base (-8,3)(-4,3), apex (-6,4.5)
-        // MyTriangleBig scale(1,0.75) → base ±2, apex y+1.5
-        this.matRoof.apply();
+        this.matBody.apply();
         s.pushMatrix();
         s.translate(-6, 3, 0.002);
         s.scale(1, 0.75, 1);
@@ -421,7 +431,6 @@ export class MyBarn extends CGFobject {
         s.popMatrix();
 
         // ===== BACK GABLE FACE (z = -5, mirrored) =====
-        // translate(-12,0,-5) Ry(PI): maps x=-6 center → 6-12=-6 at z=-5 ✓
         s.pushMatrix();
         s.translate(-12, 0, -5);
         s.rotate(Math.PI, 0, 1, 0);
@@ -433,14 +442,14 @@ export class MyBarn extends CGFobject {
         this.triangle.display();
         s.popMatrix();
 
-        this.matRoof.apply();
+        this.matBody.apply();
         s.pushMatrix();
         s.translate(-6, 1.5, 0.002);
         s.scale(-2, -1.5, 1);
         this.triangle.display();
         s.popMatrix();
 
-        this.matRoof.apply();
+        this.matBody.apply();
         s.pushMatrix();
         s.translate(-6, 3, 0.002);
         s.scale(1, 0.75, 1);
@@ -461,7 +470,7 @@ export class MyBarn extends CGFobject {
         this.triangle.display();
         s.popMatrix();
 
-        this.matRoof.apply();
+        this.matBody.apply();
         s.pushMatrix();
         s.translate(2.5, 1.5, 0);
         s.scale(-2.5, -1.5, 1);
