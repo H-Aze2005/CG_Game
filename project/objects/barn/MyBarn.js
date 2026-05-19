@@ -21,54 +21,44 @@ export class MyBarn extends CGFobject {
         const texWall = new CGFtexture(scene, 'textures/barn/wall.jpg');
         const texRoof = new CGFtexture(scene, 'textures/barn/roof.jpg');
 
-        // Red barn siding — texture tinted slightly warm red
         this.matBody = new CGFappearance(scene);
-        this.matBody.setAmbient(0.9, 0.8, 0.8, 1);
-        this.matBody.setDiffuse(0.9, 0.8, 0.8, 1);
+        this.matBody.setAmbient(1.0, 1.0, 1.0, 1);
+        this.matBody.setDiffuse(1.0, 1.0, 1.0, 1);
         this.matBody.setSpecular(0.05, 0.05, 0.05, 1);
         this.matBody.setShininess(5);
-        this.matBody.setEmission(0.05, 0.04, 0.03, 1);
         this.matBody.setTexture(texWall);
         this.matBody.setTextureWrap('REPEAT', 'REPEAT');
 
-        // Roof — darker tint
         this.matRoof = new CGFappearance(scene);
-        this.matRoof.setAmbient(0.7, 0.7, 0.7, 1);
-        this.matRoof.setDiffuse(0.7, 0.7, 0.7, 1);
+        this.matRoof.setAmbient(1.0, 1.0, 1.0, 1);
+        this.matRoof.setDiffuse(1.0, 1.0, 1.0, 1);
         this.matRoof.setSpecular(0.1, 0.1, 0.1, 1);
         this.matRoof.setShininess(10);
-        this.matRoof.setEmission(0.04, 0.04, 0.04, 1);
         this.matRoof.setTexture(texRoof);
         this.matRoof.setTextureWrap('REPEAT', 'REPEAT');
 
         const texSteel = new CGFtexture(scene, 'textures/barn/steel.jpg');
 
-        // Yellow door frame — steel tinted gold
         this.matDoor = new CGFappearance(scene);
-        this.matDoor.setAmbient(1.0, 0.85, 0.15, 1);
-        this.matDoor.setDiffuse(1.0, 0.85, 0.15, 1);
-        this.matDoor.setSpecular(0.5, 0.4, 0.1, 1);
-        this.matDoor.setEmission(0.25, 0.20, 0.03, 1);
+        this.matDoor.setAmbient(1.0, 1.0, 1.0, 1);
+        this.matDoor.setDiffuse(1.0, 1.0, 1.0, 1);
+        this.matDoor.setSpecular(0.5, 0.5, 0.5, 1);
         this.matDoor.setShininess(40);
         this.matDoor.setTexture(texSteel);
         this.matDoor.setTextureWrap('REPEAT', 'REPEAT');
 
-        // Orange trim (bright) — steel tinted orange
         this.matTrim = new CGFappearance(scene);
-        this.matTrim.setAmbient(1.0, 0.45, 0.05, 1);
-        this.matTrim.setDiffuse(1.0, 0.45, 0.05, 1);
-        this.matTrim.setSpecular(0.5, 0.3, 0.1, 1);
-        this.matTrim.setEmission(0.25, 0.11, 0.01, 1);
+        this.matTrim.setAmbient(1.0, 1.0, 1.0, 1);
+        this.matTrim.setDiffuse(1.0, 1.0, 1.0, 1);
+        this.matTrim.setSpecular(0.5, 0.5, 0.5, 1);
         this.matTrim.setShininess(40);
         this.matTrim.setTexture(texSteel);
         this.matTrim.setTextureWrap('REPEAT', 'REPEAT');
 
-        // Orange trim (dark) — steel tinted dark orange
         this.matTrimDark = new CGFappearance(scene);
-        this.matTrimDark.setAmbient(0.65, 0.22, 0.02, 1);
-        this.matTrimDark.setDiffuse(0.65, 0.22, 0.02, 1);
-        this.matTrimDark.setSpecular(0.4, 0.2, 0.05, 1);
-        this.matTrimDark.setEmission(0.18, 0.06, 0.01, 1);
+        this.matTrimDark.setAmbient(1.0, 1.0, 1.0, 1);
+        this.matTrimDark.setDiffuse(1.0, 1.0, 1.0, 1);
+        this.matTrimDark.setSpecular(0.5, 0.5, 0.5, 1);
         this.matTrimDark.setShininess(40);
         this.matTrimDark.setTexture(texSteel);
         this.matTrimDark.setTextureWrap('REPEAT', 'REPEAT');
