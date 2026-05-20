@@ -6,6 +6,7 @@ import { MyOakTree } from "./objects/MyOakTree.js";
 import { MyPineTree } from "./objects/MyPineTree.js";
 import { MyFlower } from "./objects/MyFlower.js";
 import { MyGround } from "./MyGround.js";
+import { MyBarn } from "./objects/barn/MyBarn.js";
 import { MyRocks } from "./objects/MyRocks.js";
 import { MyGrass } from "./objects/MyGrass.js";
 
@@ -39,6 +40,7 @@ export class MyScene extends CGFscene {
     this.cloudLayer = new MyCloudLayer(this);
     this.ground = new MyGround(this, this.terrainRadius, 256, 96, this.seed);
     this.haystack = new MyHaystack(this);
+    this.barn = new MyBarn(this);
     this.rockCount = 100;
     this.rocks = new MyRocks(this, this.rockCount, this.seed, this.terrainRadius);
     this.oakTree = new MyOakTree(this);
@@ -68,6 +70,7 @@ export class MyScene extends CGFscene {
   initLights() {
     // Directional sun light (w=0 → directional, not positional)
     this.lights[0].setPosition(0.40, 0.56, -0.72, 0.0);
+    this.lights[0].setAmbient(0.6, 0.6, 0.6, 1.0);
     this.lights[0].setDiffuse(1.0, 1.0, 1.0, 1.0);
     this.lights[0].setAmbient(1.0, 1.0, 1.0, 1.0);
     //this.lights[0].setSpecular(0.5, 0.5, 0.5, 1.0);
@@ -121,6 +124,12 @@ export class MyScene extends CGFscene {
 
     // Ground
     this.ground.display();
+
+    this.pushMatrix();
+    this.translate(-5, 3, -8);
+    this.scale(10, 10, 10);
+    this.barn.display();
+    this.popMatrix();
 
     this.setDefaultAppearance();
 
