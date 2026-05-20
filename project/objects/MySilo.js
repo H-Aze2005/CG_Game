@@ -1,12 +1,12 @@
 import { CGFobject, CGFappearance, CGFtexture } from '../../lib/CGF.js';
-import { MyCylinder } from './MyCylinder.js';
+import { MySiloCyl } from './MySiloCyl.js';
 import { MyCylinderCap } from './MyCylinderCap.js';
 import { MySphere } from './MySphere.js';
 
 export class MySilo extends CGFobject {
     constructor(scene) {
         super(scene);
-        this.cylinder = new MyCylinder(scene, 24);
+        this.cylinder = new MySiloCyl(scene, 24);
         this.cap = new MyCylinderCap(scene, 24, false);
         this.dome = new MySphere(scene, 24, 12, false, true);
         this.initMaterials();

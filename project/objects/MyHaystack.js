@@ -85,6 +85,10 @@ export class MyHaystack extends CGFobject {
         );
     }
 
+    update (t) {
+        this.arrow.update(t);
+    }
+
     display() {
         this.scene.pushMatrix();
         this.scene.translate(this.posX, this.posY, this.posZ);

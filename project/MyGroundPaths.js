@@ -105,6 +105,10 @@ export function addIntersectionEdges(points, mstEdges, extras) {
 	const avgDist = mstEdges.reduce((sum, e) => sum + e.dist, 0) / mstEdges.length;
 	const maxDist = avgDist * 1.5;
 
+	// Minimum separation (world units) between edge midpoints to avoid clutter
+	const minSeparation = 150;
+	const minSepSq = minSeparation * minSeparation;
+
 	const candidates = [];
 	for (let a = 0; a < points.length; a++) {
 		for (let b = a + 1; b < points.length; b++) {
@@ -113,12 +117,47 @@ export function addIntersectionEdges(points, mstEdges, extras) {
 			const dx = points[a].x - points[b].x;
 			const dz = points[a].z - points[b].z;
 			const dist = Math.sqrt(dx * dx + dz * dz);
-			if (dist < maxDist) candidates.push({ a, b, dist });
+			if (dist < maxDist) {
+				const mx = (points[a].x + points[b].x) * 0.5;
+				const mz = (points[a].z + points[b].z) * 0.5;
+
+				// reject if too close to any existing MST edge midpoint
+				let tooClose = false;
+				for (const e of mstEdges) {
+					const emx = (points[e.a].x + points[e.b].x) * 0.5;
+					const emz = (points[e.a].z + points[e.b].z) * 0.5;
+					const ddx = mx - emx;
+					const ddz = mz - emz;
+					if (ddx * ddx + ddz * ddz < minSepSq) {
+						tooClose = true;
+						break;
+					}
+				}
+				if (tooClose) continue;
+
+				candidates.push({ a, b, dist, mx, mz });
+			}
 		}
 	}
 	candidates.sort((e1, e2) => e1.dist - e2.dist);
 
-	const extra = candidates.slice(0, extras);
+	const selected = [];
+	for (const c of candidates) {
+		if (selected.length >= extras) break;
+
+		let conflict = false;
+		for (const s of selected) {
+			const ddx = c.mx - s.mx;
+			const ddz = c.mz - s.mz;
+			if (ddx * ddx + ddz * ddz < minSepSq) {
+				conflict = true;
+				break;
+			}
+		}
+		if (!conflict) selected.push(c);
+	}
+
+	const extra = selected.map(s => ({ a: s.a, b: s.b, dist: s.dist }));
 	return [...mstEdges, ...extra];
 }
 
@@ -196,7 +235,7 @@ export function buildCatmullRomSplines(points, edges) {
 	return splines;
 }
 
-export function generatePathMaskTexture(gl, splines, radius, size) {
+export function createPathMaskCanvas(splines, radius, size) {
 	let canvas;
 	if (typeof OffscreenCanvas !== 'undefined') {
 		canvas = new OffscreenCanvas(size, size);
@@ -217,7 +256,7 @@ export function generatePathMaskTexture(gl, splines, radius, size) {
 	ctx.lineJoin = 'round';
 
 	const toCanvas = (x, z) => ({
-		px: (x + radius) / (2 * radius) * size,
+		px: (radius - x) / (2 * radius) * size,
 		py: size - (z + radius) / (2 * radius) * size,
 	});
 
@@ -232,6 +271,12 @@ export function generatePathMaskTexture(gl, splines, radius, size) {
 		}
 		ctx.stroke();
 	}
+
+	return canvas;
+}
+
+export function generatePathMaskTexture(gl, splines, radius, size) {
+	const canvas = createPathMaskCanvas(splines, radius, size);
 
 	const tex = gl.createTexture();
 	gl.bindTexture(gl.TEXTURE_2D, tex);
