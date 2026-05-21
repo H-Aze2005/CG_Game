@@ -42,8 +42,8 @@ export class MyScene extends CGFscene {
     this.cloudLayer = new MyCloudLayer(this);
     this.ground = new MyGround(this, this.terrainRadius, 256, 96, this.seed);
     this.haystack = new MyHaystack(this, 0, 11);
-    this.haystack1 = new MyHaystack(this, 13, 3, 0);
-    this.haystack2 = new MyHaystack(this, -6, 3, 32, 0, Math.PI / 2, 0);
+    this.haystack1 = new MyHaystack(this, 13, 11, 0);
+    this.haystack2 = new MyHaystack(this, -6, 11, 32, 0, Math.PI / 2, 0);
     this.barn = new MyBarn(this);
     this.rockCount = 100;
     this.rocks = new MyRocks(this, this.rockCount, this.seed, this.terrainRadius);

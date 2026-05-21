@@ -18,21 +18,21 @@ export class MyWagon extends CGFobject {
     }
 
     initBuffers() {
+        const D = 1;
+
         this.sides = [
-            new MyWoodenPlanks(this.scene, 6.5, 1, -0.5, 0, 0, 0, 27, 17, 1), // front
-            new MyWoodenPlanks(this.scene, 6.5, 1, 37.5, 0, 0, 0, 27, 17, 1), // back
-            
-            new MyWoodenPlanks(this.scene, -7, 1, 18.5, 0, -Math.PI / 2, 0, 38, 17, 1), // left
-            new MyWoodenPlanks(this.scene, 20, 1, 18.5, 0, -Math.PI / 2, 0, 38, 17, 1), // right
-                
-            new MyWoodenPlanks(this.scene, 6.5, 1, -0.5, Math.PI / 2, 0, 0, 27, 38, 1), // bottom
+            new MyWoodenPlanks(this.scene, 6.5, 1, -0.5, 0, 0, 0, 27, 17, D), // front
+            new MyWoodenPlanks(this.scene, 6.5, 1, 40.5 - D, 0, 0, 0, 27, 17, D), // back
+            new MyWoodenPlanks(this.scene, -7, 1, 18.5, 0, -Math.PI / 2, 0, 40, 17, D), // left
+            new MyWoodenPlanks(this.scene, 20 - D, 1, 18.5, 0, -Math.PI / 2, 0, 40, 17, D), // right
+            new MyWoodenPlanks(this.scene, 6.5, 0, -1.5, Math.PI / 2, 0, 0, 27, 41, D), // bottom
         ]
 
         this.wheels = [
-            new MyWheel(this.scene, -7, 0, 5, 0, 0, 0, 10, 1), // front left
-            new MyWheel(this.scene, 20, 0, 5, 0, 0, 0, 10, 1), // front right
-            new MyWheel(this.scene, -7, 0, 33, 0, 0, 0, 10, 1), // back left
-            new MyWheel(this.scene, 20, 0, 33, 0, 0, 0, 10, 1), // back right
+            new MyWheel(this.scene, -8, 0, 3, 0, 0, 0, 8, D), // front left
+            new MyWheel(this.scene, 20, 0, 3, 0, 0, 0, 8, D), // front right
+            new MyWheel(this.scene, -8, 0, 35, 0, 0, 0, 8, D), // back left
+            new MyWheel(this.scene, 20, 0, 35, 0, 0, 0, 8, D), // back right
         ];
     }
 
@@ -57,7 +57,7 @@ export class MyWagon extends CGFobject {
     
     display() {
         this.scene.pushMatrix();
-        this.scene.translate(this.posX, 15 + this.posY, this.posZ);
+        this.scene.translate(this.posX, 14 + this.posY, this.posZ);
 
         this.scene.setActiveShader(this.planksShader);
 
@@ -113,32 +113,75 @@ export class MyWoodenPlanks extends CGFobject {
 
     initBuffers() {
         this.vertices = [
-            -0.5, 0, 0,	//0
-            0.5, 0, 0,	//1
-            0.5, 1, 0,	//2
-            -0.5, 1, 0	//3
+            // Front (z = 0)
+            -0.5, 0,  0,  //  0
+             0.5, 0,  0,  //  1
+             0.5, 1,  0,  //  2
+            -0.5, 1,  0,  //  3
+            // Back (z = -1)
+             0.5, 0, -1,  //  4
+            -0.5, 0, -1,  //  5
+            -0.5, 1, -1,  //  6
+             0.5, 1, -1,  //  7
+            // Top (y = 1)
+            -0.5, 1,  0,  //  8
+             0.5, 1,  0,  //  9
+             0.5, 1, -1,  // 10
+            -0.5, 1, -1,  // 11
+            // Bottom (y = 0)
+            -0.5, 0, -1,  // 12
+             0.5, 0, -1,  // 13
+             0.5, 0,  0,  // 14
+            -0.5, 0,  0,  // 15
+            // Right (x = +0.5)
+             0.5, 0,  0,  // 16
+             0.5, 0, -1,  // 17
+             0.5, 1, -1,  // 18
+             0.5, 1,  0,  // 19
+            // Left (x = -0.5)
+            -0.5, 0, -1,  // 20
+            -0.5, 0,  0,  // 21
+            -0.5, 1,  0,  // 22
+            -0.5, 1, -1,  // 23
         ];
 
         this.indices = [
-            0, 1, 2,
-            0, 2, 3,
-
-            0, 2, 1,
-            0, 3, 2
+             0,  1,  2,   0,  2,  3,  // front
+             4,  5,  6,   4,  6,  7,  // back
+             8,  9, 10,   8, 10, 11,  // top
+            12, 13, 14,  12, 14, 15,  // bottom
+            16, 17, 18,  16, 18, 19,  // right
+            20, 21, 22,  20, 22, 23,  // left
         ];
 
         this.normals = [
-            0, 0, 1,
-            0, 0, 1,
-            0, 0, 1,
-            0, 0, 1
+            // Front
+             0,  0,  1,   0,  0,  1,   0,  0,  1,   0,  0,  1,
+            // Back
+             0,  0, -1,   0,  0, -1,   0,  0, -1,   0,  0, -1,
+            // Top
+             0,  1,  0,   0,  1,  0,   0,  1,  0,   0,  1,  0,
+            // Bottom
+             0, -1,  0,   0, -1,  0,   0, -1,  0,   0, -1,  0,
+            // Right
+             1,  0,  0,   1,  0,  0,   1,  0,  0,   1,  0,  0,
+            // Left
+            -1,  0,  0,  -1,  0,  0,  -1,  0,  0,  -1,  0,  0,
         ];
 
         this.texCoords = [
-            0, 0,
-            1, 0,
-            1, 1,
-            0, 1
+            // Front
+            0, 1,  1, 1,  1, 0,  0, 0,
+            // Back
+            0, 1,  1, 1,  1, 0,  0, 0,
+            // Top
+            0, 1,  1, 1,  1, 0,  0, 0,
+            // Bottom
+            0, 1,  1, 1,  1, 0,  0, 0,
+            // Right
+            0, 1,  1, 1,  1, 0,  0, 0,
+            // Left
+            0, 1,  1, 1,  1, 0,  0, 0,
         ];
 
         this.primitiveType = this.scene.gl.TRIANGLES;
@@ -218,9 +261,14 @@ class MySpoke extends CGFobject {
 export class MyWheel extends CGFobject {
     constructor(scene, posX, posY, posZ, angX, angY, angZ, radius, width) {
         super(scene);
-        this.posX = posX ?? 0; this.posY = posY ?? 0; this.posZ = posZ ?? 0;
-        this.angX = angX ?? 0; this.angY = angY ?? 0; this.angZ = angZ ?? 0;
+        this.posX   = posX   ?? 0;
+        this.posY   = posY   ?? 0;
+        this.posZ   = posZ   ?? 0;
+        this.angX   = angX   ?? 0;
+        this.angY   = angY   ?? 0;
+        this.angZ   = angZ   ?? 0;
         this.radius = radius ?? 4;
+        this.width  = width  ?? 2;
         this.initBuffers();
     }
  
@@ -230,14 +278,22 @@ export class MyWheel extends CGFobject {
         const hub = R * 0.12;
         const sw  = R * 0.055;
         const N   = 12;
- 
-        this.rim    = new MyRing(this.scene, R - rim, R);
-        this.hub    = new MyRing(this.scene, hub * 0.55, hub);
-        this.hubDot = new MyRing(this.scene, 0, hub * 0.4);
- 
-        this.spokes = [];
+        
+        this.tread = new MyCylinder(this.scene, 1, R);
+
+        this.rimA    = new MyRing(this.scene, R - rim, R);
+        this.hubA    = new MyRing(this.scene, hub * 0.55, hub);
+        this.dotA    = new MyRing(this.scene, 0, hub * 0.4);
+        this.spokesA = [];
         for (let i = 0; i < N; i++)
-            this.spokes.push(new MySpoke(this.scene, (i / N) * 2 * Math.PI, hub, R - rim, sw));
+            this.spokesA.push(new MySpoke(this.scene, (i / N) * 2 * Math.PI, hub, R - rim, sw));
+
+        this.rimB    = new MyRing(this.scene, R - rim, R);
+        this.hubB    = new MyRing(this.scene, hub * 0.55, hub);
+        this.dotB    = new MyRing(this.scene, 0, hub * 0.4);
+        this.spokesB = [];
+        for (let i = 0; i < N; i++)
+            this.spokesB.push(new MySpoke(this.scene, (i / N) * 2 * Math.PI, hub, R - rim, sw));
     }
  
     display() {
@@ -247,12 +303,26 @@ export class MyWheel extends CGFobject {
         this.scene.rotate(this.angY, 0, 1, 0);
         this.scene.rotate(this.angZ, 0, 0, 1);
         this.scene.rotate(Math.PI / 2, 0, 1, 0);
- 
-        this.rim.display();
-        for (const s of this.spokes) s.display();
-        this.hub.display();
-        this.hubDot.display();
- 
+
+        this.rimA.display();
+        for (const s of this.spokesA) s.display();
+        this.hubA.display();
+        this.dotA.display();
+
+        this.scene.pushMatrix();
+        this.scene.rotate(Math.PI / 2, 1, 0, 0)
+        this.tread.display();
+        this.scene.popMatrix();
+
+        this.scene.pushMatrix();
+        this.scene.translate(0, 0, this.width);
+        this.scene.rotate(Math.PI, 0, 1, 0);
+        this.rimB.display();
+        for (const s of this.spokesB) s.display();
+        this.hubB.display();
+        this.dotB.display();
+        this.scene.popMatrix();
+
         this.scene.popMatrix();
     }
 }

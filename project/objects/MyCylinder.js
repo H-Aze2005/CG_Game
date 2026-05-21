@@ -49,6 +49,9 @@ export class MyCylinder extends CGFobject {
 
                 this.indices.push(current, next, nextNext);
                 this.indices.push(current, nextNext, currentNext);
+
+                this.indices.push(current, nextNext, next);
+                this.indices.push(current, currentNext, nextNext);
             }
         }
 
