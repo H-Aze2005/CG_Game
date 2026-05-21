@@ -41,7 +41,7 @@ export class MyScene extends CGFscene {
     this.skyDome = new MySkyDome(this);
     this.cloudLayer = new MyCloudLayer(this);
     this.ground = new MyGround(this, this.terrainRadius, 256, 96, this.seed);
-    this.haystack = new MyHaystack(this, 0, 3);
+    this.haystack = new MyHaystack(this, 0, 11);
     this.haystack1 = new MyHaystack(this, 13, 3, 0);
     this.haystack2 = new MyHaystack(this, -6, 3, 32, 0, Math.PI / 2, 0);
     this.barn = new MyBarn(this);
@@ -53,7 +53,7 @@ export class MyScene extends CGFscene {
     this.flower2 = new MyFlower(this, 0, 20, 10, 10, 3);
     this.flower3 = new MyFlower(this, 5, 20, 10, 7, 8);
     this.grass = new MyGrass(this, 1000, this.seed, this.terrainRadius);
-    this.wagon = new MyWagon(this, 0, 3, 0);
+    this.wagon = new MyWagon(this, 0, 0, 0);
     this.deliveryCircle = new MyDeliveryCircle(this);
 
     // GUI-controlled flags
@@ -145,7 +145,7 @@ export class MyScene extends CGFscene {
     } else {
     }
 
-    // this.haystack.display();
+    this.haystack.display();
     // this.haystack1.display();
     // this.haystack2.display();
     this.rocks.display();
