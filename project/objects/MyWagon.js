@@ -34,11 +34,19 @@ export class MyWagon extends CGFobject {
             new MyWheel(this.scene, -8, 0, 35, 0, 0, 0, 8, D), // back left
             new MyWheel(this.scene, 20, 0, 35, 0, 0, 0, 8, D), // back right
         ];
+
+        this.axis = [
+            new MyCylinder(this.scene, 29, 0.5, 21, 0, 3, 0, 0, Math.PI / 2), // front
+            
+            new MyCylinder(this.scene, 32, 0.5, 7, 0, 3, Math.PI / 2, 0, 0), // central
+            
+            new MyCylinder(this.scene, 29, 0.5, 21, 0, 35, 0, 0, Math.PI / 2), // back
+        ]
     }
 
     initMat() {
-        this.planksTexAlbedo    = new CGFtexture(this.scene, 'textures/wagon/agedplanks1-albedo.png');
-        this.planksTexNormal    = new CGFtexture(this.scene, 'textures/wagon/agedplanks1-normal4-ogl.png');
+        this.planksTexAlbedo    = new CGFtexture(this.scene, 'textures/wagon/Planks_Color.png');
+        this.planksTexNormal    = new CGFtexture(this.scene, 'textures/wagon/Planks_NormalGL.png');
 
         this.planksMat = new CGFappearance(this.scene);
         this.planksMat.setAmbient(1, 1, 1, 1);
@@ -53,6 +61,16 @@ export class MyWagon extends CGFobject {
             'shaders/wagon/wagon.vert',
             'shaders/wagon/wagon.frag'
         );
+
+        this.axisTexAlbedo    = new CGFtexture(this.scene, 'textures/wagon/steel.png');
+
+        this.axisMat = new CGFappearance(this.scene);
+        this.axisMat.setAmbient(1, 1, 1, 1);
+        this.axisMat.setDiffuse(1, 1, 1, 1);
+        this.axisMat.setSpecular(1, 1, 1, 1);
+        this.axisMat.setShininess(10.0);
+        this.axisMat.setTexture(this.axisTexAlbedo);
+        this.axisMat.setTextureWrap('REPEAT', 'REPEAT');
     }
     
     display() {
@@ -82,6 +100,12 @@ export class MyWagon extends CGFobject {
         }
 
         this.scene.setActiveShader(this.scene.defaultShader);
+        this.axisMat.apply();
+
+        for (let ax of this.axis) {
+            ax.display();
+        }
+
         this.scene.popMatrix();
     }
 

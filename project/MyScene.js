@@ -98,6 +98,8 @@ export class MyScene extends CGFscene {
   update(t) {
     this.cloudLayer.update(t / 1000);
     this.haystack.update(t);
+    this.haystack1.update(t);
+    this.haystack2.update(t);
     this.grass.update(t / 1000);
     this.deliveryCircle.update(t / 1000);
   }
