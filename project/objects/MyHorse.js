@@ -1,5 +1,6 @@
 import { CGFobject, CGFappearance, CGFtexture, CGFshader } from "../../lib/CGF.js";
 import { CGFobjModel } from '../../lib/extra/CGFobjModel.js';
+import { MyCylinder } from "./MyCylinder.js";
 
 export class MyHorse extends CGFobject {
     constructor(scene, posX, posY, posZ, angX, angY, angZ) {
@@ -15,7 +16,13 @@ export class MyHorse extends CGFobject {
         this.loaded = false;
         this._centered = false;
 
-        this.horseMaterial = new CGFappearance(scene);
+        this.loadMats();
+        this.loadModel();
+        this.loadRopes();
+    }
+
+    loadMats() {
+        this.horseMaterial = new CGFappearance(this.scene);
         this.horseMaterial.setAmbient(0.3, 0.2, 0.1, 1.0);
         this.horseMaterial.setDiffuse(0.6, 0.4, 0.2, 1.0);
         this.horseMaterial.setSpecular(0.1, 0.1, 0.1, 1.0);
@@ -38,8 +45,15 @@ export class MyHorse extends CGFobject {
         this.saddleMetalMat.setSpecular(0.8, 0.8, 0.8, 1);
         this.saddleMetalMat.setShininess(80.0);
         this.saddleMaterials['11739_metal'] = this.saddleMetalMat;
-
-        this.loadModel();
+    
+        this.ropesTex = new CGFtexture(this.scene, 'textures/wagon/Rope_Color.png');
+        this.ropesMat = new CGFappearance(this.scene);
+        this.ropesMat.setAmbient(1, 1, 1, 1);
+        this.ropesMat.setDiffuse(1, 1, 1, 1);
+        this.ropesMat.setSpecular(1, 1, 1, 1);
+        this.ropesMat.setShininess(10.0);
+        this.ropesMat.setTexture(this.ropesTex);
+        this.ropesMat.setTextureWrap('REPEAT', 'REPEAT');
     }
 
     loadModel() {
@@ -47,11 +61,18 @@ export class MyHorse extends CGFobject {
         this.saddle = new CGFobjModel(this.scene, "models/saddle/11739_horseseat_L3.obj", { flipV: true });
     }
 
+    loadRopes() {
+        this.ropes = [
+            new MyCylinder(this.scene, 35, 0.3, -5, 30, -1, 0, 77 * Math.PI / 180, -80 * Math.PI / 180), // left
+            new MyCylinder(this.scene, 35, 0.3, 18, 30, -1, 0, -77.4 * Math.PI / 180, 80 * Math.PI / 180), // right
+        ]
+    }
+
     display() {
         if (this.horse && this.horse.ready) {
             this.scene.pushMatrix();
             this.horseMat.apply();
-            this.scene.translate(this.posX + 7, this.posY + 4, this.posZ - 30);
+            this.scene.translate(this.posX + 6.5, this.posY + 4, this.posZ - 30);
             this.scene.rotate(this.angX + Math.PI / 2, 1, 0, 0);
             this.scene.rotate(this.angY + Math.PI, 0, 1, 0);
             this.scene.rotate(this.angZ, 0, 0, 1);
@@ -61,7 +82,7 @@ export class MyHorse extends CGFobject {
         }
         if (this.saddle && this.saddle.ready) {
             this.scene.pushMatrix();
-            this.scene.translate(this.posX + 7, this.posY + 38.5, this.posZ - 31);
+            this.scene.translate(this.posX + 6.6, this.posY + 38.5, this.posZ - 31);
             this.scene.rotate(this.angX + Math.PI / 2, 1, 0, 0);
             this.scene.rotate(this.angY + Math.PI, 0, 1, 0);
             this.scene.rotate(this.angZ, 0, 0, 1);
@@ -71,6 +92,19 @@ export class MyHorse extends CGFobject {
                 this.saddleMaterials,
                 this.saddleMaterials['11739_horseseat_botleather'] || this.horseMat
             );
+            this.scene.popMatrix();
+        }
+        if (this.ropes) {
+            this.scene.pushMatrix();
+            this.ropesMat.apply();
+            this.scene.translate(this.posX, this.posY, this.posZ);
+            this.scene.rotate(this.angX, 1, 0, 0);
+            this.scene.rotate(this.angY, 0, 1, 0);
+            this.scene.rotate(this.angZ, 0, 0, 1);
+
+            for (const rope of this.ropes) {
+                rope.display();
+            }
             this.scene.popMatrix();
         }
     }

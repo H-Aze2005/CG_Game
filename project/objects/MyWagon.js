@@ -39,12 +39,12 @@ export class MyWagon extends CGFobject {
         this.axis = [
             new MyCylinder(this.scene, 29, 0.5, 21, 0, 3, 0, 0, Math.PI / 2), // front
             
-            new MyCylinder(this.scene, 32, 0.5, 7, 0, 3, Math.PI / 2, 0, 0), // central
+            new MyCylinder(this.scene, 32, 0.5, 6.5, 0, 3, Math.PI / 2, 0, 0), // central
             
             new MyCylinder(this.scene, 29, 0.5, 21, 0, 35, 0, 0, Math.PI / 2), // back
         ]
 
-        this.horse = new MyHorse(this.scene, 0, 0, 0);
+        this.horse = new MyHorse(this.scene);
     }
 
     initMat() {

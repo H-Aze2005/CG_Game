@@ -149,7 +149,7 @@ export class MyScene extends CGFscene {
     } else {
     }
 
-    this.haystack.display();
+    // this.haystack.display();
     // this.haystack1.display();
     // this.haystack2.display();
     this.rocks.display();
