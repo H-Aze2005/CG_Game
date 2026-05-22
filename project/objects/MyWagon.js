@@ -1,5 +1,6 @@
 import { CGFobject, CGFappearance, CGFtexture, CGFshader } from "../../lib/CGF.js";
 import { MyCylinder } from "./MyCylinder.js";
+import { MyHorse } from "./MyHorse.js";
 
 /**
  * Wagon: 
@@ -42,6 +43,8 @@ export class MyWagon extends CGFobject {
             
             new MyCylinder(this.scene, 29, 0.5, 21, 0, 35, 0, 0, Math.PI / 2), // back
         ]
+
+        this.horse = new MyHorse(this.scene, 0, 0, 0);
     }
 
     initMat() {
@@ -106,6 +109,11 @@ export class MyWagon extends CGFobject {
             ax.display();
         }
 
+        this.scene.popMatrix();
+
+        this.scene.pushMatrix();
+        this.scene.translate(this.posX, this.posY, this.posZ);
+        this.horse.display();
         this.scene.popMatrix();
     }
 

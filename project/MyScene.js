@@ -12,7 +12,6 @@ import { MyBarn } from "./objects/barn/MyBarn.js";
 import { MyRocks } from "./objects/MyRocks.js";
 import { MyGrass } from "./objects/MyGrass.js";
 import { MyWagon } from "./objects/MyWagon.js";
-import { MyHorse } from "./objects/MyHorse.js";
 import { MyDeliveryCircle } from "./objects/barn/MyDeliveryCircle.js";
 
 export class MyScene extends CGFscene {
@@ -57,7 +56,6 @@ export class MyScene extends CGFscene {
     this.flower3 = new MyFlower(this, 5, 20, 10, 7, 8);
     this.grass = new MyGrass(this, 1000, this.seed, this.terrainRadius);
     this.wagon = new MyWagon(this, 0, 0, 0);
-    this.horse = new MyHorse(this);
     this.deliveryCircle = new MyDeliveryCircle(this);
 
     // GUI-controlled flags
@@ -160,7 +158,6 @@ export class MyScene extends CGFscene {
     this.flower3.display();
     this.grass.display();
     this.wagon.display();
-    this.horse.display();
     this.deliveryCircle.display();
   }
 }
