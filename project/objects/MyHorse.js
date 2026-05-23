@@ -18,7 +18,6 @@ export class MyHorse extends CGFobject {
 
         this.loadMats();
         this.loadModel();
-        this.loadRopes();
     }
 
     loadMats() {
@@ -45,27 +44,11 @@ export class MyHorse extends CGFobject {
         this.saddleMetalMat.setSpecular(0.8, 0.8, 0.8, 1);
         this.saddleMetalMat.setShininess(80.0);
         this.saddleMaterials['11739_metal'] = this.saddleMetalMat;
-    
-        this.ropesTex = new CGFtexture(this.scene, 'textures/wagon/Rope_Color.png');
-        this.ropesMat = new CGFappearance(this.scene);
-        this.ropesMat.setAmbient(1, 1, 1, 1);
-        this.ropesMat.setDiffuse(1, 1, 1, 1);
-        this.ropesMat.setSpecular(1, 1, 1, 1);
-        this.ropesMat.setShininess(10.0);
-        this.ropesMat.setTexture(this.ropesTex);
-        this.ropesMat.setTextureWrap('REPEAT', 'REPEAT');
     }
 
     loadModel() {
         this.horse = new CGFobjModel(this.scene, "models/horse/10026_Horse_v01-it2.obj");
         this.saddle = new CGFobjModel(this.scene, "models/saddle/11739_horseseat_L3.obj", { flipV: true });
-    }
-
-    loadRopes() {
-        this.ropes = [
-            new MyCylinder(this.scene, 35, 0.3, -5, 30, -1, 0, 77 * Math.PI / 180, -80 * Math.PI / 180), // left
-            new MyCylinder(this.scene, 35, 0.3, 18, 30, -1, 0, -77.4 * Math.PI / 180, 80 * Math.PI / 180), // right
-        ]
     }
 
     display() {
@@ -92,19 +75,6 @@ export class MyHorse extends CGFobject {
                 this.saddleMaterials,
                 this.saddleMaterials['11739_horseseat_botleather'] || this.horseMat
             );
-            this.scene.popMatrix();
-        }
-        if (this.ropes) {
-            this.scene.pushMatrix();
-            this.ropesMat.apply();
-            this.scene.translate(this.posX, this.posY, this.posZ);
-            this.scene.rotate(this.angX, 1, 0, 0);
-            this.scene.rotate(this.angY, 0, 1, 0);
-            this.scene.rotate(this.angZ, 0, 0, 1);
-
-            for (const rope of this.ropes) {
-                rope.display();
-            }
             this.scene.popMatrix();
         }
     }

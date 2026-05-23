@@ -1,6 +1,7 @@
 import { CGFobject, CGFappearance, CGFtexture, CGFshader } from "../../lib/CGF.js";
 import { MyCylinder } from "./MyCylinder.js";
 import { MyHorse } from "./MyHorse.js";
+import { MyDonut } from "./MyDonut.js";
 
 /**
  * Wagon: 
@@ -22,29 +23,38 @@ export class MyWagon extends CGFobject {
         const D = 1;
 
         this.sides = [
-            new MyWoodenPlanks(this.scene, 6.5, 1, -0.5, 0, 0, 0, 27, 17, D), // front
-            new MyWoodenPlanks(this.scene, 6.5, 1, 40.5 - D, 0, 0, 0, 27, 17, D), // back
-            new MyWoodenPlanks(this.scene, -7, 1, 18.5, 0, -Math.PI / 2, 0, 40, 17, D), // left
-            new MyWoodenPlanks(this.scene, 20 - D, 1, 18.5, 0, -Math.PI / 2, 0, 40, 17, D), // right
+            new MyWoodenPlanks(this.scene, 6.5, 1, -0.5, 0, 0, 0, 27, 14, D), // front
+            new MyWoodenPlanks(this.scene, 6.5, 1, 40.5 - D, 0, 0, 0, 27, 14, D), // back
+            new MyWoodenPlanks(this.scene, -7, 1, 18.5, 0, -Math.PI / 2, 0, 40, 14, D), // left
+            new MyWoodenPlanks(this.scene, 20 - D, 1, 18.5, 0, -Math.PI / 2, 0, 40, 14, D), // right
             new MyWoodenPlanks(this.scene, 6.5, 0, -1.5, Math.PI / 2, 0, 0, 27, 41, D), // bottom
         ]
 
+        this.clothCover = new MyClothCover(this.scene, 4.0, 2.0, 1.4, 0.066, 20, 14, this.posX, this.posY, this.posZ);
+
         this.wheels = [
-            new MyWheel(this.scene, -8, 0, 3, 0, 0, 0, 8, D), // front left
-            new MyWheel(this.scene, 20, 0, 3, 0, 0, 0, 8, D), // front right
-            new MyWheel(this.scene, -8, 0, 35, 0, 0, 0, 8, D), // back left
-            new MyWheel(this.scene, 20, 0, 35, 0, 0, 0, 8, D), // back right
+            new MyWheel(this.scene, -9, 0, 3, 0, 0, 0, 8, 2), // front left
+            new MyWheel(this.scene, 20, 0, 3, 0, 0, 0, 8, 2), // front right
+            new MyWheel(this.scene, -9, 0, 35, 0, 0, 0, 8, 2), // back left
+            new MyWheel(this.scene, 20, 0, 35, 0, 0, 0, 8, 2), // back right
         ];
 
         this.axis = [
-            new MyCylinder(this.scene, 29, 0.5, 21, 0, 3, 0, 0, Math.PI / 2), // front
+            new MyCylinder(this.scene, 31, 0.5, 22, 0, 3, 0, 0, Math.PI / 2), // front
             
             new MyCylinder(this.scene, 32, 0.5, 6.5, 0, 3, Math.PI / 2, 0, 0), // central
             
-            new MyCylinder(this.scene, 29, 0.5, 21, 0, 35, 0, 0, Math.PI / 2), // back
+            new MyCylinder(this.scene, 31, 0.5, 22, 0, 35, 0, 0, Math.PI / 2), // back
         ]
 
         this.horse = new MyHorse(this.scene);
+
+        this.tongParts = [
+            new MyCylinder(this.scene, 50, 0.6, -5, 1, -1, 0, 83 * Math.PI / 180, -62 * Math.PI / 180), // left
+            new MyCylinder(this.scene, 50, 0.6, 18, 1, -1, 0, -83 * Math.PI / 180, 62 * Math.PI / 180), // right
+
+            new MyDonut(this.scene, 6, 1, 16, 8, 6.5, 24, -45.5, Math.PI / 4, 0, 0),
+        ]
     }
 
     initMat() {
@@ -78,7 +88,7 @@ export class MyWagon extends CGFobject {
     
     display() {
         this.scene.pushMatrix();
-        this.scene.translate(this.posX, 14 + this.posY, this.posZ);
+        this.scene.translate(this.posX, 13 + this.posY, this.posZ);
 
         this.scene.setActiveShader(this.planksShader);
 
@@ -102,6 +112,12 @@ export class MyWagon extends CGFobject {
             wheel.display();
         }
 
+        for (let part of this.tongParts) {
+            part.display();
+        }
+
+        this.clothCover.display();
+
         this.scene.setActiveShader(this.scene.defaultShader);
         this.axisMat.apply();
 
@@ -123,6 +139,240 @@ export class MyWagon extends CGFobject {
 
     disableNormalViz() {
         
+    }
+}
+
+export class MyClothCover extends CGFobject {
+    constructor(scene, length, width, height, thickness, slicesArc, slicesLen, posX, posY, posZ) {
+        super(scene);
+ 
+        this.coverLength = length     ?? 4.0;
+        this.halfWidth   = (width     ?? 2.0) / 2;
+        this.archHeight  = height     ?? 1.4;
+        this.thickness   = thickness  ?? 0.05;
+        this.slicesArc   = slicesArc  ?? 20;
+        this.slicesLen   = slicesLen  ?? 14;
+        this.posX        = posX       ?? 0;
+        this.posY        = posY       ?? 0;
+        this.posZ        = posZ       ?? 0;
+ 
+        this.initBuffers();
+        this.initMat();
+    }
+ 
+    initMat() {
+        this.clothTexAlbedo = new CGFtexture(this.scene, 'textures/wagon/Fabric_Color.png');
+        this.clothTexNormal = new CGFtexture(this.scene, 'textures/wagon/Fabric_NormalGL.png');
+ 
+        this.clothMat = new CGFappearance(this.scene);
+        this.clothMat.setAmbient(1, 1, 1, 1);
+        this.clothMat.setDiffuse(1, 1, 1, 1);
+        this.clothMat.setSpecular(1, 1, 1, 1);
+        this.clothMat.setShininess(10.0);
+        this.clothMat.setTexture(this.clothTexAlbedo);
+        this.clothMat.setTextureWrap('REPEAT', 'REPEAT');
+ 
+        this.clothShader = new CGFshader(
+            this.scene.gl,
+            'shaders/wagon/wagon.vert',
+            'shaders/wagon/wagon.frag'
+        );
+    }
+ 
+    initBuffers() {
+        this.vertices  = [];
+        this.indices   = [];
+        this.normals   = [];
+        this.texCoords = [];
+ 
+        this._buildShell(false);
+        this._buildShell(true);
+        this._buildRim(-1);
+        this._buildRim( 1);
+        this._buildEndCap(0,                false);
+        this._buildEndCap(this.coverLength, true);
+ 
+        this.primitiveType = this.scene.gl.TRIANGLES;
+        this.initGLBuffers();
+    }
+ 
+    _archPoint(angle, scale, sag = 0) {
+        const a = this.halfWidth  * scale;
+        const b = (this.archHeight - sag) * scale;
+        return {
+            x: a * Math.cos(angle),
+            y: b * Math.sin(angle)
+        };
+    }
+ 
+    _archNormal(angle) {
+        const a  = this.halfWidth;
+        const b  = this.archHeight;
+        const nx = Math.cos(angle) / a;
+        const ny = Math.sin(angle) / b;
+        const len = Math.sqrt(nx * nx + ny * ny);
+        return { nx: nx / len, ny: ny / len };
+    }
+ 
+    _buildShell(inner) {
+        const nArc = this.slicesArc;
+        const nLen = this.slicesLen;
+ 
+        const scale = inner
+            ? 1 - this.thickness / Math.min(this.halfWidth, this.archHeight)
+            : 1;
+ 
+        const baseIdx = this.vertices.length / 3;
+ 
+        for (let j = 0; j <= nLen; j++) {
+            const t = j / nLen;
+            const z = t * this.coverLength;
+ 
+            const sagCycles = 4;
+            const sagAmp    = 0.04 * this.archHeight;
+            const sag       = inner ? 0 : sagAmp * Math.sin(t * sagCycles * Math.PI);
+ 
+            for (let i = 0; i <= nArc; i++) {
+                const angle = Math.PI * (i / nArc);
+                const { x, y } = this._archPoint(angle, scale, sag);
+                const { nx, ny } = this._archNormal(angle);
+                const sign = inner ? -1 : 1;
+ 
+                this.vertices.push(x, y, z);
+                this.normals.push(sign * nx, sign * ny, 0);
+                this.texCoords.push(i / nArc, t);
+            }
+        }
+ 
+        for (let j = 0; j < nLen; j++) {
+            for (let i = 0; i < nArc; i++) {
+                const r0 = baseIdx + j       * (nArc + 1) + i;
+                const r1 = baseIdx + (j + 1) * (nArc + 1) + i;
+ 
+                if (!inner) {
+                    this.indices.push(r0,   r0+1,   r1);
+                    this.indices.push(r0+1,   r1+1, r1);
+
+                    this.indices.push(r0,   r1,   r0+1);
+                    this.indices.push(r0+1, r1,   r1+1);
+                } else {
+                    this.indices.push(r0, r1,   r0+1);
+                    this.indices.push(r0+1, r1, r1+1);
+
+                    this.indices.push(r0,   r0+1, r1);
+                    this.indices.push(r0+1, r1+1, r1);
+                }
+            }
+        }
+    }
+ 
+    _buildRim(side) {
+        const nLen       = this.slicesLen;
+        const angle      = side === 1 ? 0 : Math.PI;
+        const baseIdx    = this.vertices.length / 3;
+        const innerScale = 1 - this.thickness / Math.min(this.halfWidth, this.archHeight);
+        const nx         = side;
+ 
+        for (let j = 0; j <= nLen; j++) {
+            const t = j / nLen;
+            const z = t * this.coverLength;
+ 
+            const outer = this._archPoint(angle, 1);
+            const inner = this._archPoint(angle, innerScale);
+ 
+            this.vertices.push(outer.x, outer.y, z);
+            this.normals.push(nx, 0, 0);
+            this.texCoords.push(t, 0);
+ 
+            this.vertices.push(inner.x, inner.y, z);
+            this.normals.push(nx, 0, 0);
+            this.texCoords.push(t, 1);
+        }
+ 
+        for (let j = 0; j < nLen; j++) {
+            const o0 = baseIdx + j * 2;
+            const i0 = baseIdx + j * 2 + 1;
+            const o1 = baseIdx + (j+1) * 2;
+            const i1 = baseIdx + (j+1) * 2 + 1;
+ 
+            if (side === 1) {
+                this.indices.push(o0, o1, i0);
+                this.indices.push(i0, o1, i1);
+
+                this.indices.push(o0, i0, o1);
+                this.indices.push(i0, i1, o1);
+            } else {
+                this.indices.push(o0, i0, o1);
+                this.indices.push(i0, i1, o1);
+                
+                this.indices.push(o0, o1, i0);
+                this.indices.push(i0, o1, i1);
+            }
+        }
+    }
+ 
+    _buildEndCap(z, front) {
+        const nArc       = this.slicesArc;
+        const nz         = front ? 1 : -1;
+        const innerScale = 1 - this.thickness / Math.min(this.halfWidth, this.archHeight);
+        const baseIdx    = this.vertices.length / 3;
+ 
+        for (let ring = 0; ring < 2; ring++) {
+            const scale = ring === 0 ? 1 : innerScale;
+            for (let i = 0; i <= nArc; i++) {
+                const angle = Math.PI * (i / nArc);
+                const { x, y } = this._archPoint(angle, scale);
+                this.vertices.push(x, y, z);
+                this.normals.push(0, 0, nz);
+                this.texCoords.push(i / nArc, ring);
+            }
+        }
+ 
+        const outerBase = baseIdx;
+        const innerBase = baseIdx + (nArc + 1);
+ 
+        for (let i = 0; i < nArc; i++) {
+            const o0  = outerBase + i;
+            const o1  = outerBase + i + 1;
+            const in0 = innerBase + i;
+            const in1 = innerBase + i + 1;
+ 
+            if (front) {
+                this.indices.push(o0, o1,  in0);
+                this.indices.push(in0, o1, in1);
+
+                this.indices.push(o0,  in0, o1);
+                this.indices.push(in0, in1, o1);
+            } else {
+                this.indices.push(o0,  in0,  o1);
+                this.indices.push(in0,  in1, o1);
+                
+                this.indices.push(o0,  o1,  in0);
+                this.indices.push(in0, o1,  in1);
+            }
+        }
+    }
+ 
+    display() {
+        this.scene.pushMatrix();
+        this.scene.setActiveShader(this.clothShader);
+ 
+        this.clothTexAlbedo.bind(0);
+        this.clothTexNormal.bind(1);
+ 
+        const light    = this.scene.lights[0];
+        const lightPos = [light.position[0], light.position[1], light.position[2]];
+ 
+        this.clothShader.setUniformsValues({
+            uSampler:   0,
+            uNormalMap: 1,
+            uLightDir:  lightPos,
+        });
+ 
+        this.scene.translate(this.posX + 6.5, this.posY + 14, this.posZ - 1);
+        this.scene.scale(13.5, 12, 5);
+        super.display();
+        this.scene.popMatrix();
     }
 }
 
@@ -311,7 +561,7 @@ export class MyWheel extends CGFobject {
         const sw  = R * 0.055;
         const N   = 12;
         
-        this.tread = new MyCylinder(this.scene, 1, R);
+        this.tread = new MyCylinder(this.scene, this.width, R);
 
         this.rimA    = new MyRing(this.scene, R - rim, R);
         this.hubA    = new MyRing(this.scene, hub * 0.55, hub);
