@@ -8,6 +8,7 @@ import { MyRocks } from "./objects/MyRocks.js";
 import { MyGrass } from "./objects/MyGrass.js";
 import { MyTrees } from "./objects/MyTrees.js";
 import { MyFlowers } from "./objects/MyFlowers.js";
+import { GameOverlay } from "./GameOverlay.js";
 
 export class MyScene extends CGFscene {
   constructor() {
@@ -60,10 +61,15 @@ export class MyScene extends CGFscene {
 
     // Stats
     this.score = 0;
-    this.health = 100;
+    this.maxHealth = 100;
+    this.health = this.maxHealth;
     this.haystacksDelivered = 0;
     this.healthTickMs = 0;
     this.lastUpdateTime = null;
+
+    this.gameState = "loading";
+    this.overlay = new GameOverlay();
+    this.overlay.show("Loading... Press Enter to start");
 
     // Enable update() callback at ~20 fps
     this.setUpdatePeriod(50);
@@ -178,6 +184,23 @@ export class MyScene extends CGFscene {
 
   // Called every 50 ms with elapsed time in milliseconds
   update(t) {
+    if (this.gameState === "loading") {
+      if (this.gui && this.gui.isKeyPressed("Enter")) {
+        this.gameState = "playing";
+        this.overlay.hide();
+        this.lastUpdateTime = t;
+      }
+      return;
+    }
+
+    if (this.gameState === "gameover") {
+      if (this.gui && this.gui.isKeyPressed("Enter")) {
+        this.resetGameState(t);
+        this.overlay.hide();
+      }
+      return;
+    }
+
     if (this.lastUpdateTime === null) {
       this.lastUpdateTime = t;
     }
@@ -189,11 +212,26 @@ export class MyScene extends CGFscene {
       this.health = Math.max(0, this.health - 1);
     }
 
+    if (this.health <= 0) {
+      this.gameState = "gameover";
+      this.overlay.show(`Game Over\nScore: ${this.score}\nPress Enter to restart`);
+      return;
+    }
+
     this.cloudLayer.update(t / 1000);
     this.haystack.update(t);
     this.grass.update(t / 1000);
 
     this.checkKeys();
+  }
+
+  resetGameState(timeMs) {
+    this.score = 0;
+    this.health = this.maxHealth;
+    this.haystacksDelivered = 0;
+    this.healthTickMs = 0;
+    this.lastUpdateTime = timeMs;
+    this.gameState = "playing";
   }
 
   setDefaultAppearance() {
