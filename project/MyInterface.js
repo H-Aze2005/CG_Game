@@ -29,12 +29,52 @@ export class MyInterface extends CGFinterface {
         input.style.pointerEvents = "none";
         input.style.fontWeight = "bold";
       }
-    }
+      return ctrl;
+    };
+
+    const addHealthBarStat = (folder, obj, prop, label) => {
+      const ctrl = addReadOnlyStat(folder, obj, prop, label);
+      const row = ctrl.domElement;
+      row.style.display = "flex";
+      row.style.alignItems = "center";
+
+      const barWrap = document.createElement("div");
+      barWrap.style.height = "20px";
+      barWrap.style.width = "200%";
+      barWrap.style.background = "#727272";
+      barWrap.style.overflow = "hidden";
+      barWrap.style.position = "relative";
+      barWrap.style.borderRadius = "5px"
+      barWrap.style.marginTop = "4px";
+      barWrap.style.marginLeft = "4px";
+
+      const barFill = document.createElement("div");
+      barFill.style.height = "100%";
+      barFill.style.width = "0%";
+      barFill.style.background = "#48c774";
+      barFill.style.transition = "width 0.2s linear, background 0.2s linear";
+      barFill.style.borderRadius = "5px";
+
+      barWrap.appendChild(barFill);
+      row.appendChild(barWrap);
+
+      const maxHealth = Number.isFinite(this.scene.maxHealth) ? this.scene.maxHealth : 100;
+      const updateBar = () => {
+        const value = Number(obj[prop] ?? 0);
+        const percent = maxHealth > 0 ? Math.max(0, Math.min(100, (value / maxHealth) * 100)) : 0;
+        barFill.style.width = percent.toFixed(1) + "%";
+        barFill.style.background = percent > 60 ? "#48c774" : percent > 30 ? "#f2c14e" : "#ef476f";
+      };
+
+      updateBar();
+      setInterval(updateBar, 200);
+      return ctrl;
+    };
 
     // Game Statistics
     const statsFolder = this.gui.addFolder('Stats');
     addReadOnlyStat(statsFolder, this.scene, "score", "Score");
-    addReadOnlyStat(statsFolder, this.scene, "health", "Health Points");
+    addHealthBarStat(statsFolder, this.scene, "health", "Health Points");
     addReadOnlyStat(statsFolder, this.scene, "baleDelivered", "Total Bales Delivered");
     addReadOnlyStat(statsFolder, this.scene, "fps", "FPS");
     statsFolder.open();

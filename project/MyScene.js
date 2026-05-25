@@ -60,8 +60,10 @@ export class MyScene extends CGFscene {
 
     // Stats
     this.score = 0;
-    this.health = 0;
+    this.health = 100;
     this.baleDelivered = 0;
+    this.healthTickMs = 0;
+    this.lastUpdateTime = null;
 
     // Enable update() callback at ~20 fps
     this.setUpdatePeriod(50);
@@ -124,6 +126,17 @@ export class MyScene extends CGFscene {
 
   // Called every 50 ms with elapsed time in milliseconds
   update(t) {
+    if (this.lastUpdateTime === null) {
+      this.lastUpdateTime = t;
+    }
+    const delta = t - this.lastUpdateTime;
+    this.lastUpdateTime = t;
+    this.healthTickMs += delta;
+    while (this.healthTickMs >= 1000) {
+      this.healthTickMs -= 1000;
+      this.health = Math.max(0, this.health - 1);
+    }
+
     this.cloudLayer.update(t / 1000);
     this.haystack.update(t);
     this.grass.update(t / 1000);
