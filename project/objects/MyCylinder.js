@@ -24,8 +24,8 @@ export class MyCylinder extends CGFobject {
 
         const alphaAng = 2 * Math.PI / this.slices;
         const stacksPerUnit = this.stacks;
-        const totalStacks = stacksPerUnit * this.height;
-        const stackHeight = 1 / stacksPerUnit;
+        const totalStacks = Math.max(1, Math.floor(stacksPerUnit * this.height));
+        const stackHeight = this.height / totalStacks;
 
         for (let j = 0; j <= totalStacks; j++) {
             const z = j * stackHeight;
