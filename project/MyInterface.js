@@ -13,6 +13,32 @@ export class MyInterface extends CGFinterface {
     this.sceneRefreshTimer = setTimeout(callback, 120);
   }
 
+  initKeys() {
+    // create reference from the scene to the GUI
+    this.scene.gui=this;
+
+    // disable the processKeyboard function
+    this.processKeyboard=function(){};
+
+    // create a named array to store which keys are being pressed
+    this.activeKeys={};
+  }
+
+  processKeyDown(event) {
+    // called when a key is pressed down
+    // mark it as active in the array
+    this.activeKeys[event.code]=true;
+  }
+
+  processKeyUp(event) {
+    // called when a key is released, mark it as inactive in the array
+    this.activeKeys[event.code]=false;
+  }
+
+  isKeyPressed(keyCode) {
+    // returns true if a key is marked as pressed, false otherwise
+    return this.activeKeys[keyCode] || false;
+  }
 
   init(application) {
     super.init(application);
@@ -75,7 +101,7 @@ export class MyInterface extends CGFinterface {
     const statsFolder = this.gui.addFolder('Stats');
     addReadOnlyStat(statsFolder, this.scene, "score", "Score");
     addHealthBarStat(statsFolder, this.scene, "health", "Health Points");
-    addReadOnlyStat(statsFolder, this.scene, "baleDelivered", "Total Bales Delivered");
+    addReadOnlyStat(statsFolder, this.scene, "haystacksDelivered", "Total Haystacks Delivered");
     addReadOnlyStat(statsFolder, this.scene, "fps", "FPS");
     statsFolder.open();
 
@@ -102,6 +128,8 @@ export class MyInterface extends CGFinterface {
     groundElemsFolder.add(this.scene, 'rockCount', 10, 500, 10).name('Rock Count').onChange((value) => {
         this.scheduleSceneRefresh(() => this.scene.rebuildRocks());
     });
+
+    this.initKeys();
 
     return true;
   }

@@ -61,12 +61,64 @@ export class MyScene extends CGFscene {
     // Stats
     this.score = 0;
     this.health = 100;
-    this.baleDelivered = 0;
+    this.haystacksDelivered = 0;
     this.healthTickMs = 0;
     this.lastUpdateTime = null;
 
     // Enable update() callback at ~20 fps
     this.setUpdatePeriod(50);
+  }
+
+  pickupHaystack() {
+    this.score++;
+    this.health += 5;
+  }
+
+  leaveHaystack() {
+    this.haystacksDelivered++;
+    this.score += 5;
+  }
+
+  checkKeys() {
+    var text="Keys pressed: ";
+    var keysPressed=false;
+
+    // Movement
+    if (this.gui.isKeyPressed("KeyA")) {
+      text+=" A ";
+      keysPressed=true;
+    }
+
+    if (this.gui.isKeyPressed("KeyS")) {
+      text+=" S ";
+      keysPressed=true;
+    }
+
+    if (this.gui.isKeyPressed("KeyD")) {
+      text+=" D ";
+      keysPressed=true;
+    }
+
+    if (this.gui.isKeyPressed("KeyW")) {
+      text+=" W ";
+      keysPressed=true;
+    }
+
+    // Hale
+    if (this.gui.isKeyPressed("KeyP")) {
+      this.pickupHaystack();
+      text+=" P ";
+      keysPressed=true;
+    }
+
+    if (this.gui.isKeyPressed("KeyL")) {
+      this.leaveHaystack();
+      text+=" L ";
+      keysPressed=true;
+    }
+
+    if (keysPressed)
+      console.log(text);
   }
 
   rebuildGround() {
@@ -140,6 +192,8 @@ export class MyScene extends CGFscene {
     this.cloudLayer.update(t / 1000);
     this.haystack.update(t);
     this.grass.update(t / 1000);
+
+    this.checkKeys();
   }
 
   setDefaultAppearance() {
@@ -149,6 +203,7 @@ export class MyScene extends CGFscene {
     this.setShininess(10.0);
     this.setEmission(0.0, 0.0, 0.0, 1);
   }
+
 
   display() {
     this.gl.viewport(0, 0, this.gl.canvas.width, this.gl.canvas.height);
