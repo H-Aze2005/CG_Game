@@ -13,17 +13,42 @@ export class MyInterface extends CGFinterface {
     this.sceneRefreshTimer = setTimeout(callback, 120);
   }
 
+
   init(application) {
     super.init(application);
     this.gui = new dat.GUI();
 
-    this.gui.add(this.scene, "displayAxis").name("Show Axis");
-    this.gui.add(this.scene, "displayClouds").name("Show Clouds");
-    this.gui.add(this.scene, 'displayNormals').name('Display Normals');
-    this.gui.add(this.scene, 'seed', 0, 1000000, 1).name('Seed').onChange((value) => {
+    // Helper function to create read only inputs
+    const addReadOnlyStat = (folder, obj, prop, label) => {
+      const ctrl = folder.add(obj, prop).name(label);
+      ctrl.listen();
+
+      const input = ctrl.domElement.querySelector("input");
+      if (input) {
+        input.setAttribute("readonly", "true");
+        input.style.pointerEvents = "none";
+        input.style.fontWeight = "bold";
+      }
+    }
+
+    // Game Statistics
+    const statsFolder = this.gui.addFolder('Stats');
+    addReadOnlyStat(statsFolder, this.scene, "score", "Score");
+    addReadOnlyStat(statsFolder, this.scene, "health", "Health Points");
+    addReadOnlyStat(statsFolder, this.scene, "baleDelivered", "Total Bales Delivered");
+    addReadOnlyStat(statsFolder, this.scene, "fps", "FPS");
+    statsFolder.open();
+
+    // General Controls
+    const controlsFolder = this.gui.addFolder('Control');
+    controlsFolder.add(this.scene, "displayAxis").name("Show Axis");
+    controlsFolder.add(this.scene, "displayClouds").name("Show Clouds");
+    controlsFolder.add(this.scene, 'displayNormals').name('Display Normals');
+    controlsFolder.add(this.scene, 'seed', 0, 1000000, 1).name('Seed').onChange((value) => {
         this.scheduleSceneRefresh(() => this.scene.setSeed(value));
     });
 
+    // Scene Elements
     const groundElemsFolder = this.gui.addFolder('Ground Elements');
     groundElemsFolder.add(this.scene, 'treeCount', 0, 50, 1).name('Tree Count').onChange(() => {
       this.scheduleSceneRefresh(() => this.scene.rebuildTrees());
@@ -37,7 +62,6 @@ export class MyInterface extends CGFinterface {
     groundElemsFolder.add(this.scene, 'rockCount', 10, 500, 10).name('Rock Count').onChange((value) => {
         this.scheduleSceneRefresh(() => this.scene.rebuildRocks());
     });
-    groundElemsFolder.open();
 
     return true;
   }

@@ -54,6 +54,14 @@ export class MyScene extends CGFscene {
     this.displayAxis = false;
     this.displayNormals = false;
     this.displayClouds = true;
+    this.fps = 0;
+    this.frameCount = 0;
+    this.lastFrameTime = performance.now();
+
+    // Stats
+    this.score = 0;
+    this.health = 0;
+    this.baleDelivered = 0;
 
     // Enable update() callback at ~20 fps
     this.setUpdatePeriod(50);
@@ -169,5 +177,15 @@ export class MyScene extends CGFscene {
     this.trees.display();
     this.flowers.display();
     this.grass.display();
+
+    // Calculate FPS
+    this.frameCount++;
+    const now = performance.now();
+    const elapsed = now - this.lastFrameTime;
+    if (elapsed >= 1000) {
+      this.fps = Math.round((this.frameCount * 1000) / elapsed);
+      this.frameCount = 0;
+      this.lastFrameTime = now;
+    }
   }
 }
