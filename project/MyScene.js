@@ -55,7 +55,7 @@ export class MyScene extends CGFscene {
     this.flower2 = new MyFlower(this, 0, 20, 10, 10, 3);
     this.flower3 = new MyFlower(this, 5, 20, 10, 7, 8);
     this.grass = new MyGrass(this, 1000, this.seed, this.terrainRadius);
-    this.wagon = new MyWagon(this, 0, 0, 0);
+    this.wagon = new MyWagon(this, 0, 0, 150);
     this.deliveryCircle = new MyDeliveryCircle(this);
 
     // GUI-controlled flags
