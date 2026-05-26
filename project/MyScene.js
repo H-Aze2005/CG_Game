@@ -9,6 +9,7 @@ import { MyGround } from "./MyGround.js";
 import { MyBarn } from "./objects/barn/MyBarn.js";
 import { MyRocks } from "./objects/MyRocks.js";
 import { MyGrass } from "./objects/MyGrass.js";
+import { MyDeliveryCircle } from "./objects/barn/MyDeliveryCircle.js";
 
 export class MyScene extends CGFscene {
   constructor() {
@@ -49,6 +50,7 @@ export class MyScene extends CGFscene {
     this.flower2 = new MyFlower(this, 0, 20, 10, 10, 3);
     this.flower3 = new MyFlower(this, 5, 20, 10, 7, 8);
     this.grass = new MyGrass(this, 1000, this.seed, this.terrainRadius);
+    this.deliveryCircle = new MyDeliveryCircle(this);
 
     // GUI-controlled flags
     this.displayAxis = false;
@@ -93,6 +95,7 @@ export class MyScene extends CGFscene {
     this.cloudLayer.update(t / 1000);
     this.haystack.update(t);
     this.grass.update(t / 1000);
+    this.deliveryCircle.update(t / 1000);
   }
 
   setDefaultAppearance() {
@@ -138,6 +141,7 @@ export class MyScene extends CGFscene {
     } else {
     }
 
+    this.deliveryCircle.display();
     this.haystack.display();
     this.rocks.display();
     this.flower1.display();
