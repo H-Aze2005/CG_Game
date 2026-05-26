@@ -38,7 +38,7 @@ export class MyScene extends CGFscene {
     // Scene objects
     this.axis = new CGFaxis(this);
     this.skyDome = new MySkyDome(this);
-    this.cloudLayer = new MyCloudLayer(this);
+    this.cloudLayer = new MyCloudLayer(this, this.seed);
     this.ground = new MyGround(this, this.terrainRadius, 256, 96, this.seed);
     this.haystack = new MyHaystack(this);
     this.barn = new MyBarn(this);
@@ -67,6 +67,7 @@ export class MyScene extends CGFscene {
     this.ground = new MyGround(this, this.terrainRadius, 256, 96, this.seed);
     this.rocks = new MyRocks(this, this.rockCount, this.seed, this.terrainRadius);
     this.grass = new MyGrass(this, 200, this.seed, this.terrainRadius);
+    this.cloudLayer = new MyCloudLayer(this, this.seed);
   }
 
   initLights() {

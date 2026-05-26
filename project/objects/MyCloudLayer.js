@@ -1,5 +1,6 @@
 import { CGFobject, CGFshader } from "../../lib/CGF.js";
 import { MySphere } from "./MySphere.js";
+import { createSeededRandom } from "../MyGroundPaths.js";
 
 /**
  * Animated procedural cloud layer: an inverted half-sphere slightly inside the sky dome.
@@ -7,15 +8,17 @@ import { MySphere } from "./MySphere.js";
  * Two animations run simultaneously: Y-axis rotation (CPU) and UV drift (GPU).
  */
 export class MyCloudLayer extends CGFobject {
-  constructor(scene) {
+  constructor(scene, seed) {
     super(scene);
     this.sphere = new MySphere(scene, 32, 16, true, true);
     this.angle = 0;
     this.timeFactor = 0;
-    this.seedOffset = [Math.random() * 100.0, Math.random() * 100.0, Math.random() * 100.0];
+
+    const random = createSeededRandom(`clouds:${seed ?? scene.seed ?? 0}`);
+    this.seed = random() * 100.0;
+    this.seedOffset = [random() * 100.0, random() * 100.0, random() * 100.0];
 
     this.shader = new CGFshader(scene.gl, "shaders/cloud.vert", "shaders/cloud.frag");
-    this.seed = Math.random() * 100.0;
   }
 
   // t in seconds
