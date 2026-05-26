@@ -1,5 +1,5 @@
 import { CGFscene, CGFcamera, CGFaxis } from "../lib/CGF.js";
-import { MyHaystack } from "./objects/MyHaystack.js";
+import { MyHaystacks } from "./objects/MyHaystacks.js";
 import { MySkyDome } from "./objects/MySkyDome.js";
 import { MyCloudLayer } from "./objects/MyCloudLayer.js";
 import { MyGround } from "./MyGround.js";
@@ -37,13 +37,22 @@ export class MyScene extends CGFscene {
     this.treeCount = 5;
     this.flowerCount = 20;
     this.grassCount = 100;
+    this.haystackCount = 10;
 
     // Scene objects
     this.axis = new CGFaxis(this);
     this.skyDome = new MySkyDome(this);
     this.cloudLayer = new MyCloudLayer(this);
     this.ground = new MyGround(this, this.terrainRadius, 256, 96, this.seed);
-    this.haystack = new MyHaystack(this);
+    this.haystacks = new MyHaystacks(this, {
+      count: this.haystackCount,
+      pickupRadius: 100,
+      minScale: 3.5,
+      maxScale: 6.0,
+      terrainRadius: this.terrainRadius,
+      pathClearance: 8.0,
+      seed: this.seed,
+    });
     this.barn = new MyBarn(this);
     this.rockCount = 100;
     this.rocks = new MyRocks(this, this.rockCount, this.seed, this.terrainRadius);
@@ -66,6 +75,9 @@ export class MyScene extends CGFscene {
     this.haystacksDelivered = 0;
     this.healthTickMs = 0;
     this.lastUpdateTime = null;
+    this.prevPickupKey = false;
+    this.prevLeaveKey = false;
+    this.carriedHaystacks = 0;
 
     this.gameState = "loading";
     this.overlay = new GameOverlay();
@@ -76,13 +88,20 @@ export class MyScene extends CGFscene {
   }
 
   pickupHaystack() {
-    this.score++;
     this.health += 5;
+    this.carriedHaystacks++;
   }
 
   leaveHaystack() {
+    if (this.carriedHaystacks <= 0) {
+      return false;
+    }
+
+    this.carriedHaystacks--;
     this.haystacksDelivered++;
     this.score += 5;
+    this.health = Math.min(100, this.health + 10);
+    return true;
   }
 
   checkKeys() {
@@ -111,17 +130,24 @@ export class MyScene extends CGFscene {
     }
 
     // Hale
-    if (this.gui.isKeyPressed("KeyP")) {
-      this.pickupHaystack();
+    const pickupPressed = this.gui.isKeyPressed("KeyP");
+    if (pickupPressed && !this.prevPickupKey) {
+      if (this.haystacks.tryPickup(this.camera.position)) {
+        this.pickupHaystack();
+      }
       text+=" P ";
       keysPressed=true;
     }
+    this.prevPickupKey = pickupPressed;
 
-    if (this.gui.isKeyPressed("KeyL")) {
-      this.leaveHaystack();
-      text+=" L ";
-      keysPressed=true;
+    const leavePressed = this.gui.isKeyPressed("KeyL");
+    if (leavePressed && !this.prevLeaveKey) {
+      if (this.leaveHaystack()) {
+        text+=" L ";
+        keysPressed=true;
+      }
     }
+    this.prevLeaveKey = leavePressed;
 
     if (keysPressed)
       console.log(text);
@@ -130,6 +156,18 @@ export class MyScene extends CGFscene {
   rebuildGround() {
     if (this.ground) this.ground.dispose();
     this.ground = new MyGround(this, this.terrainRadius, 256, 96, this.seed);
+  }
+
+  rebuildHaystacks() {
+    this.haystacks = new MyHaystacks(this, {
+      count: this.haystackCount,
+      pickupRadius: 12,
+      minScale: 3.5,
+      maxScale: 6.0,
+      terrainRadius: this.terrainRadius,
+      pathClearance: 8.0,
+      seed: this.seed,
+    });
   }
 
   rebuildRocks() {
@@ -158,6 +196,7 @@ export class MyScene extends CGFscene {
   setSeed(seed) {
     this.seed = seed;
     this.rebuildGround();
+    this.rebuildHaystacks();
     this.rebuildVegetation();
   }
 
@@ -210,6 +249,7 @@ export class MyScene extends CGFscene {
     while (this.healthTickMs >= 1000) {
       this.healthTickMs -= 1000;
       this.health = Math.max(0, this.health - 1);
+      this.score++;
     }
 
     if (this.health <= 0) {
@@ -219,7 +259,7 @@ export class MyScene extends CGFscene {
     }
 
     this.cloudLayer.update(t / 1000);
-    this.haystack.update(t);
+    this.haystacks.update(t);
     this.grass.update(t / 1000);
 
     this.checkKeys();
@@ -231,6 +271,7 @@ export class MyScene extends CGFscene {
     this.haystacksDelivered = 0;
     this.healthTickMs = 0;
     this.lastUpdateTime = timeMs;
+    this.carriedHaystacks = 0;
     this.gameState = "playing";
   }
 
@@ -278,7 +319,7 @@ export class MyScene extends CGFscene {
     } else {
     }
 
-    this.haystack.display();
+    this.haystacks.display();
     this.rocks.display();
     this.trees.display();
     this.flowers.display();

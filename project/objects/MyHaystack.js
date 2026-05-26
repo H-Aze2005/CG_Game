@@ -23,7 +23,7 @@ export class MyHaystack extends CGFobject {
 
         this.sides = new MyHaystackSides(scene, this);
         this.caps  = new MyHaystackCaps(scene, this);
-        this.arrow = new MyHaystackArrow(scene, this.posX, this.posY, this.posZ, this.scale, this.height);
+        this.arrow = new MyHaystackArrow(scene, 0, 8, 0, this.scale, this.height);
 
         const h = this.height;
         const strapWidth = h * 0.08;
