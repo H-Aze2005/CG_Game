@@ -7,12 +7,15 @@ import { MyDonut } from "./MyDonut.js";
  * Wagon: 
  */
 export class MyWagon extends CGFobject {
-    constructor(scene, posX, posY, posZ, haystackNr) {
+    constructor(scene, posX, posY, posZ, haystackNr, angX, angY, angZ) {
         super(scene);
 
         this.posX = posX ?? 0;
         this.posY = posY ?? 0;
         this.posZ = posZ ?? 0;
+        this.angX = angX ?? 0;
+        this.angY = angY ?? 0;
+        this.angZ = angZ ?? 0;
         this.haystackNr = haystackNr ?? 1;
 
         this.initBuffers();
@@ -47,7 +50,7 @@ export class MyWagon extends CGFobject {
             new MyCylinder(this.scene, 31, 0.5, 22, 0, 35, 0, 0, Math.PI / 2), // back
         ]
 
-        this.horse = new MyHorse(this.scene);
+        this.horse = new MyHorse(this.scene, 0, -13);
 
         this.tongParts = [
             new MyCylinder(this.scene, 50, 0.6, -5, 1, -1, 0, 83 * Math.PI / 180, -62 * Math.PI / 180), // left
@@ -89,6 +92,9 @@ export class MyWagon extends CGFobject {
     display() {
         this.scene.pushMatrix();
         this.scene.translate(this.posX, 13 + this.posY, this.posZ);
+        this.scene.rotate(this.angX, 1, 0, 0);
+        this.scene.rotate(this.angY, 0, 1, 0);
+        this.scene.rotate(this.angZ, 0, 0, 1);
 
         this.scene.setActiveShader(this.planksShader);
 
@@ -125,10 +131,6 @@ export class MyWagon extends CGFobject {
             ax.display();
         }
 
-        this.scene.popMatrix();
-
-        this.scene.pushMatrix();
-        this.scene.translate(this.posX, this.posY, this.posZ);
         this.horse.display();
         this.scene.popMatrix();
     }
