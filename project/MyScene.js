@@ -9,6 +9,7 @@ import { MyGrass } from "./objects/MyGrass.js";
 import { MyTrees } from "./objects/MyTrees.js";
 import { MyFlowers } from "./objects/MyFlowers.js";
 import { GameOverlay } from "./GameOverlay.js";
+import { MyDeliveryCircle } from "./objects/barn/MyDeliveryCircle.js";
 
 export class MyScene extends CGFscene {
   constructor() {
@@ -36,7 +37,7 @@ export class MyScene extends CGFscene {
     this.rockCount = 50;
     this.treeCount = 5;
     this.flowerCount = 20;
-    this.grassCount = 100;
+    this.grassCount = 200;
     this.haystackCount = 10;
 
     // Scene objects
@@ -54,11 +55,12 @@ export class MyScene extends CGFscene {
       seed: this.seed,
     });
     this.barn = new MyBarn(this);
-    this.rockCount = 100;
+    this.rockCount = 50;
     this.rocks = new MyRocks(this, this.rockCount, this.seed, this.terrainRadius);
     this.trees = new MyTrees(this, this.treeCount, this.seed, this.terrainRadius);
     this.flowers = new MyFlowers(this, this.flowerCount, this.seed, this.terrainRadius);
     this.grass = new MyGrass(this, this.grassCount, this.seed, this.terrainRadius);
+    this.deliveryCircle = new MyDeliveryCircle(this);
 
     // GUI-controlled flags
     this.displayAxis = false;
@@ -261,6 +263,7 @@ export class MyScene extends CGFscene {
     this.cloudLayer.update(t / 1000);
     this.haystacks.update(t);
     this.grass.update(t / 1000);
+    this.deliveryCircle.update(t / 1000);
 
     this.checkKeys();
   }
@@ -320,6 +323,7 @@ export class MyScene extends CGFscene {
     }
 
     this.haystacks.display();
+    this.deliveryCircle.display();
     this.rocks.display();
     this.trees.display();
     this.flowers.display();
