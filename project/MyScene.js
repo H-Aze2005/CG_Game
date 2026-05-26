@@ -115,21 +115,25 @@ export class MyScene extends CGFscene {
 
     // Movement
     if (this.gui.isKeyPressed("KeyA")) {
+      this.wagon.move(0.001, 0);
       text+=" A ";
       keysPressed=true;
     }
 
     if (this.gui.isKeyPressed("KeyS")) {
+      this.wagon.move(0, -1);
       text+=" S ";
       keysPressed=true;
     }
 
     if (this.gui.isKeyPressed("KeyD")) {
+      this.wagon.move(-0.001, 0);
       text+=" D ";
       keysPressed=true;
     }
 
     if (this.gui.isKeyPressed("KeyW")) {
+      this.wagon.move(0, 1);
       text+=" W ";
       keysPressed=true;
     }
@@ -268,6 +272,7 @@ export class MyScene extends CGFscene {
     this.haystacks.update(t);
     this.grass.update(t / 1000);
     this.deliveryCircle.update(t / 1000);
+    this.wagon.update(delta);
 
     this.checkKeys();
   }

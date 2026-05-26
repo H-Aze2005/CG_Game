@@ -18,8 +18,24 @@ export class MyWagon extends CGFobject {
         this.angZ = angZ ?? 0;
         this.haystackNr = haystackNr ?? 1;
 
+        this.wheelSpin = 0;
+
         this.initBuffers();
         this.initMat();
+    }
+
+    update(delta) {
+        this.dt = delta;
+    }
+
+    move(deltaAngle, forward) {
+        const speed = 0.05;
+
+        this.angY += deltaAngle * this.dt;
+        this.posX += forward * -Math.sin(this.angY) * speed * this.dt;
+        this.posZ += forward * -Math.cos(this.angY) * speed * this.dt;
+
+        this.wheelSpin += forward * speed * this.dt / 8;
     }
 
     initBuffers() {
@@ -115,7 +131,7 @@ export class MyWagon extends CGFobject {
         }
 
         for (let wheel of this.wheels) {
-            wheel.display();
+            wheel.display(this.wheelSpin);
         }
 
         for (let part of this.tongParts) {
@@ -580,13 +596,15 @@ export class MyWheel extends CGFobject {
             this.spokesB.push(new MySpoke(this.scene, (i / N) * 2 * Math.PI, hub, R - rim, sw));
     }
  
-    display() {
+    display(wheelSpin) {
         this.scene.pushMatrix();
         this.scene.translate(this.posX, this.posY, this.posZ);
         this.scene.rotate(this.angX, 1, 0, 0);
         this.scene.rotate(this.angY, 0, 1, 0);
         this.scene.rotate(this.angZ, 0, 0, 1);
         this.scene.rotate(Math.PI / 2, 0, 1, 0);
+
+        this.scene.rotate(wheelSpin ?? 0, 0, 0, 1);
 
         this.rimA.display();
         for (const s of this.spokesA) s.display();
