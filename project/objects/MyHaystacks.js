@@ -38,7 +38,7 @@ export class MyHaystacks extends CGFobject {
         z: placement.z,
         scale,
         active: true,
-        instance: new MyHaystack(this.scene, placement.x, y, placement.z, scale),
+        instance: new MyHaystack(this.scene, placement.x, y, placement.z, 0, 0, 0, scale),
       });
     }
 
