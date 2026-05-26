@@ -27,7 +27,7 @@ export class MyHaystack extends CGFobject {
 
         this.sides = new MyHaystackSides(scene, this);
         this.caps  = new MyHaystackCaps(scene, this);
-        this.arrow = new MyHaystackArrow(scene, this.posX, this.posY, this.posZ, this.scale, this.height, this.angleX, this.angleY, this.angleZ);
+        this.arrow = new MyHaystackArrow(scene, 0, 8, 0, this.scale, this.height);
 
         const h = this.height;
         const strapWidth = h * 0.08;
@@ -95,7 +95,7 @@ export class MyHaystack extends CGFobject {
 
     display() {
         this.scene.pushMatrix();
-        this.scene.translate(this.posX, 10 + this.posY, this.posZ);
+        this.scene.translate(this.posX, this.posY, this.posZ);
         this.scene.rotate(this.angleX, 1, 0, 0);
         this.scene.rotate(this.angleY, 0, 1, 0);
         this.scene.rotate(this.angleZ, 0, 0, 1);

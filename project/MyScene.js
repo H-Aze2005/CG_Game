@@ -1,16 +1,15 @@
 import { CGFscene, CGFcamera, CGFaxis } from "../lib/CGF.js";
 import "../lib/CGF_fix_indices.js";
-
-import { MyHaystack } from "./objects/MyHaystack.js";
+import { MyHaystacks } from "./objects/MyHaystacks.js";
 import { MySkyDome } from "./objects/MySkyDome.js";
 import { MyCloudLayer } from "./objects/MyCloudLayer.js";
-import { MyOakTree } from "./objects/MyOakTree.js";
-import { MyPineTree } from "./objects/MyPineTree.js";
-import { MyFlower } from "./objects/MyFlower.js";
 import { MyGround } from "./MyGround.js";
 import { MyBarn } from "./objects/barn/MyBarn.js";
 import { MyRocks } from "./objects/MyRocks.js";
 import { MyGrass } from "./objects/MyGrass.js";
+import { MyTrees } from "./objects/MyTrees.js";
+import { MyFlowers } from "./objects/MyFlowers.js";
+import { GameOverlay } from "./GameOverlay.js";
 import { MyWagon } from "./objects/MyWagon.js";
 import { MyDeliveryCircle } from "./objects/barn/MyDeliveryCircle.js";
 
@@ -37,42 +36,173 @@ export class MyScene extends CGFscene {
     this.enableTextures(true);
 
     this.terrainRadius = 800;
+    this.rockCount = 50;
+    this.treeCount = 5;
+    this.flowerCount = 20;
+    this.grassCount = 200;
+    this.haystackCount = 10;
 
     // Scene objects
     this.axis = new CGFaxis(this);
     this.skyDome = new MySkyDome(this);
     this.cloudLayer = new MyCloudLayer(this);
     this.ground = new MyGround(this, this.terrainRadius, 256, 96, this.seed);
-    this.haystack = new MyHaystack(this, 0, 11);
-    this.haystack1 = new MyHaystack(this, 13, 11, 0);
-    this.haystack2 = new MyHaystack(this, -6, 11, 32, 0, Math.PI / 2, 0);
+    this.haystacks = new MyHaystacks(this, {
+      count: this.haystackCount,
+      pickupRadius: 100,
+      minScale: 3.5,
+      maxScale: 6.0,
+      terrainRadius: this.terrainRadius,
+      pathClearance: 8.0,
+      seed: this.seed,
+    });
     this.barn = new MyBarn(this);
     this.rockCount = 50;
     this.rocks = new MyRocks(this, this.rockCount, this.seed, this.terrainRadius);
-    this.oakTree = new MyOakTree(this);
-    this.pineTree = new MyPineTree(this);
-    this.flower1 = new MyFlower(this, -5, 20, 10, 5, 5);
-    this.flower2 = new MyFlower(this, 0, 20, 10, 10, 3);
-    this.flower3 = new MyFlower(this, 5, 20, 10, 7, 8);
+    this.trees = new MyTrees(this, this.treeCount, this.seed, this.terrainRadius);
+    this.flowers = new MyFlowers(this, this.flowerCount, this.seed, this.terrainRadius);
+    this.grass = new MyGrass(this, this.grassCount, this.seed, this.terrainRadius);
     this.wagon = new MyWagon(this, 0, 0, 150);
-    this.grass = new MyGrass(this, 200, this.seed, this.terrainRadius);
     this.deliveryCircle = new MyDeliveryCircle(this);
 
     // GUI-controlled flags
     this.displayAxis = false;
     this.displayNormals = false;
     this.displayClouds = true;
+    this.fps = 0;
+    this.frameCount = 0;
+    this.lastFrameTime = performance.now();
+
+    // Stats
+    this.score = 0;
+    this.maxHealth = 100;
+    this.health = this.maxHealth;
+    this.haystacksDelivered = 0;
+    this.healthTickMs = 0;
+    this.lastUpdateTime = null;
+    this.prevPickupKey = false;
+    this.prevLeaveKey = false;
+    this.carriedHaystacks = 0;
+
+    this.gameState = "loading";
+    this.overlay = new GameOverlay();
+    this.overlay.show("Loading... Press Enter to start");
 
     // Enable update() callback at ~20 fps
     this.setUpdatePeriod(50);
   }
 
-  setSeed(seed) {
-    this.seed = seed;
+  pickupHaystack() {
+    this.health += 5;
+    this.carriedHaystacks++;
+  }
+
+  leaveHaystack() {
+    if (this.carriedHaystacks <= 0) {
+      return false;
+    }
+
+    this.carriedHaystacks--;
+    this.haystacksDelivered++;
+    this.score += 5;
+    this.health = Math.min(100, this.health + 10);
+    return true;
+  }
+
+  checkKeys() {
+    var text="Keys pressed: ";
+    var keysPressed=false;
+
+    // Movement
+    if (this.gui.isKeyPressed("KeyA")) {
+      text+=" A ";
+      keysPressed=true;
+    }
+
+    if (this.gui.isKeyPressed("KeyS")) {
+      text+=" S ";
+      keysPressed=true;
+    }
+
+    if (this.gui.isKeyPressed("KeyD")) {
+      text+=" D ";
+      keysPressed=true;
+    }
+
+    if (this.gui.isKeyPressed("KeyW")) {
+      text+=" W ";
+      keysPressed=true;
+    }
+
+    // Hale
+    const pickupPressed = this.gui.isKeyPressed("KeyP");
+    if (pickupPressed && !this.prevPickupKey) {
+      if (this.haystacks.tryPickup(this.camera.position)) {
+        this.pickupHaystack();
+      }
+      text+=" P ";
+      keysPressed=true;
+    }
+    this.prevPickupKey = pickupPressed;
+
+    const leavePressed = this.gui.isKeyPressed("KeyL");
+    if (leavePressed && !this.prevLeaveKey) {
+      if (this.leaveHaystack()) {
+        text+=" L ";
+        keysPressed=true;
+      }
+    }
+    this.prevLeaveKey = leavePressed;
+
+    if (keysPressed)
+      console.log(text);
+  }
+
+  rebuildGround() {
     if (this.ground) this.ground.dispose();
     this.ground = new MyGround(this, this.terrainRadius, 256, 96, this.seed);
+  }
+
+  rebuildHaystacks() {
+    this.haystacks = new MyHaystacks(this, {
+      count: this.haystackCount,
+      pickupRadius: 12,
+      minScale: 3.5,
+      maxScale: 6.0,
+      terrainRadius: this.terrainRadius,
+      pathClearance: 8.0,
+      seed: this.seed,
+    });
+  }
+
+  rebuildRocks() {
     this.rocks = new MyRocks(this, this.rockCount, this.seed, this.terrainRadius);
-    this.grass = new MyGrass(this, 200, this.seed, this.terrainRadius);
+  }
+
+  rebuildTrees() {
+    this.trees = new MyTrees(this, this.treeCount, this.seed, this.terrainRadius);
+  }
+
+  rebuildFlowers() {
+    this.flowers = new MyFlowers(this, this.flowerCount, this.seed, this.terrainRadius);
+  }
+
+  rebuildGrass() {
+    this.grass = new MyGrass(this, this.grassCount, this.seed, this.terrainRadius);
+  }
+
+  rebuildVegetation() {
+    this.rebuildRocks();
+    this.rebuildTrees();
+    this.rebuildFlowers();
+    this.rebuildGrass();
+  }
+
+  setSeed(seed) {
+    this.seed = seed;
+    this.rebuildGround();
+    this.rebuildHaystacks();
+    this.rebuildVegetation();
   }
 
   initLights() {
@@ -98,12 +228,57 @@ export class MyScene extends CGFscene {
 
   // Called every 50 ms with elapsed time in milliseconds
   update(t) {
+    if (this.gameState === "loading") {
+      if (this.gui && this.gui.isKeyPressed("Enter")) {
+        this.gameState = "playing";
+        this.overlay.hide();
+        this.lastUpdateTime = t;
+      }
+      return;
+    }
+
+    if (this.gameState === "gameover") {
+      if (this.gui && this.gui.isKeyPressed("Enter")) {
+        this.resetGameState(t);
+        this.overlay.hide();
+      }
+      return;
+    }
+
+    if (this.lastUpdateTime === null) {
+      this.lastUpdateTime = t;
+    }
+    const delta = t - this.lastUpdateTime;
+    this.lastUpdateTime = t;
+    this.healthTickMs += delta;
+    while (this.healthTickMs >= 1000) {
+      this.healthTickMs -= 1000;
+      this.health = Math.max(0, this.health - 1);
+      this.score++;
+    }
+
+    if (this.health <= 0) {
+      this.gameState = "gameover";
+      this.overlay.show(`Game Over\nScore: ${this.score}\nPress Enter to restart`);
+      return;
+    }
+
     this.cloudLayer.update(t / 1000);
-    this.haystack.update(t);
-    this.haystack1.update(t);
-    this.haystack2.update(t);
+    this.haystacks.update(t);
     this.grass.update(t / 1000);
     this.deliveryCircle.update(t / 1000);
+
+    this.checkKeys();
+  }
+
+  resetGameState(timeMs) {
+    this.score = 0;
+    this.health = this.maxHealth;
+    this.haystacksDelivered = 0;
+    this.healthTickMs = 0;
+    this.lastUpdateTime = timeMs;
+    this.carriedHaystacks = 0;
+    this.gameState = "playing";
   }
 
   setDefaultAppearance() {
@@ -113,6 +288,7 @@ export class MyScene extends CGFscene {
     this.setShininess(10.0);
     this.setEmission(0.0, 0.0, 0.0, 1);
   }
+
 
   display() {
     this.gl.viewport(0, 0, this.gl.canvas.width, this.gl.canvas.height);
@@ -149,14 +325,22 @@ export class MyScene extends CGFscene {
     } else {
     }
 
-    // this.haystack.display();
-    // this.haystack1.display();
-    // this.haystack2.display();
+    this.haystacks.display();
+    this.deliveryCircle.display();
     this.rocks.display();
-    this.flower1.display();
-    this.flower2.display();
-    this.flower3.display();
+    this.trees.display();
+    this.flowers.display();
     this.grass.display();
+
+    // Calculate FPS
+    this.frameCount++;
+    const now = performance.now();
+    const elapsed = now - this.lastFrameTime;
+    if (elapsed >= 1000) {
+      this.fps = Math.round((this.frameCount * 1000) / elapsed);
+      this.frameCount = 0;
+      this.lastFrameTime = now;
+    }
     this.wagon.display();
     this.deliveryCircle.display();
   }

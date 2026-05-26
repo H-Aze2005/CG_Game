@@ -6,36 +6,36 @@ import { MySphere } from "./MySphere.js";
  * Flower: 
  */
 export class MyFlower extends CGFobject {
-    constructor(scene, posX, posY, posZ, height, petalNr) {
+    constructor(scene, posX, posY, posZ, height, petalNr, petalColor = null, pistilColor = null) {
         super(scene);
 
         this.posX = posX ?? 0;
         this.posY = posY ?? 0;
         this.posZ = posZ ?? 0;
         this.height = height ?? 5;
-        this.petalNr = petalNr ?? 5;
+        this.petalNr = petalNr ?? 4;
         this.leafNr = 2;
 
-        let petalColor = Math.floor(Math.random() * 3);
-        let pistilColor = Math.floor(Math.random() * 2);
+        this.petalColor = petalColor ?? Math.floor(Math.random() * 3);
+        this.pistilColor = pistilColor ?? Math.floor(Math.random() * 2);
 
         this.initBuffers();
-        this.initMat(petalColor, pistilColor);
+        this.initMat(this.petalColor, this.pistilColor);
     }
 
     initBuffers() {
-        this.stem = new MyCylinder(this.scene, this.height, 0.15);
-        this.pistil = new MySphere(this.scene, 32, 16);
+        this.stem = new MyCylinder(this.scene, this.height, 0.12);
+        this.pistil = new MySphere(this.scene, 12, 8);
         
         this.petals = [];
         for (let i = 0; i < this.petalNr; i++) {
-            const petal = new MySphere(this.scene, 12, 8);
+            const petal = new MySphere(this.scene, 8, 6);
             this.petals.push(petal);
         }
 
         this.leaves = [];
         for (let i = 0; i < this.leafNr; i++) {
-            const leaf = new MySphere(this.scene, 12, 8);
+            const leaf = new MySphere(this.scene, 8, 6);
             this.leaves.push(leaf);
         }
     }

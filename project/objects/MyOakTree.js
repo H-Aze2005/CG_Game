@@ -1,12 +1,13 @@
 import { CGFobject, CGFappearance, CGFtexture, CGFshader } from "../../lib/CGF.js";
 import { MyCylinder } from "./MyCylinder.js";
 import { MySphere } from "./MySphere.js";
+import { createSeededRandom } from "../MyGroundPaths.js";
 
 /**
  * Oak tree:
  */
 export class MyOakTree extends CGFobject {
-    constructor(scene, posX, posY, posZ, scale) {
+    constructor(scene, posX, posY, posZ, scale, treeSeed = Date.now()) {
         super(scene);
 
         this.posX = posX ?? 0;
@@ -15,22 +16,24 @@ export class MyOakTree extends CGFobject {
         this.height = 70 * (scale ?? 1);
         this.trunkRadius = 3 * (scale ?? 1);
         this.leavesRadius = 20 * (scale ?? 1);
+        this.treeSeed = treeSeed;
 
         this.initMat();
         this.initBuffers();
     }
 
     initBuffers() {
+        const random = createSeededRandom(`${this.treeSeed}:oak`);
         this.trunk = new MyCylinder(this.scene, this.height, this.trunkRadius);
 
-        let randomHeightOffset = Math.floor(Math.random() * 5);
+        let randomHeightOffset = Math.floor(random() * 5);
         this.branches = [
-            new MyBranch(this.scene, Math.floor(Math.random() * 15) + 25, this.trunkRadius * 0.5, 0, this.height - 20 + randomHeightOffset, 0, Math.floor(Math.random() * 15) + 45, 0, this.trunkRadius + 0.2, this.trunkMat, this.trunkShader, this.leavesMat, this.leavesShader),
-            new MyBranch(this.scene, Math.floor(Math.random() * 15) + 25, this.trunkRadius * 0.45, 0, this.height - 20, 0, Math.floor(Math.random() * 15) + 45, 120, this.trunkRadius + 0.2, this.trunkMat, this.trunkShader, this.leavesMat, this.leavesShader),
-            new MyBranch(this.scene, Math.floor(Math.random() * 15) + 25, this.trunkRadius * 0.4, 0, this.height - 20 - randomHeightOffset, 0, Math.floor(Math.random() * 15) + 45, 240, this.trunkRadius + 0.2, this.trunkMat, this.trunkShader, this.leavesMat, this.leavesShader)
+            new MyBranch(this.scene, Math.floor(random() * 15) + 25, this.trunkRadius * 0.5, 0, this.height - 20 + randomHeightOffset, 0, Math.floor(random() * 15) + 45, 0, this.trunkRadius + 0.2, this.trunkMat, this.trunkShader, this.leavesMat, this.leavesShader),
+            new MyBranch(this.scene, Math.floor(random() * 15) + 25, this.trunkRadius * 0.45, 0, this.height - 20, 0, Math.floor(random() * 15) + 45, 120, this.trunkRadius + 0.2, this.trunkMat, this.trunkShader, this.leavesMat, this.leavesShader),
+            new MyBranch(this.scene, Math.floor(random() * 15) + 25, this.trunkRadius * 0.4, 0, this.height - 20 - randomHeightOffset, 0, Math.floor(random() * 15) + 45, 240, this.trunkRadius + 0.2, this.trunkMat, this.trunkShader, this.leavesMat, this.leavesShader)
         ];
         this.spheres = [
-            new MySphere(this.scene, 32, 16, false, false),
+            new MySphere(this.scene, 16, 8, false, false),
         ];
     }
 
