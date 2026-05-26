@@ -171,17 +171,21 @@ export class MyRocks extends CGFobject {
     }
 
     initTextureSets() {
-        return ROCK_PACKS.map((pack) => {
+        return ROCK_PACKS.map((pack, index) => {
             const basePath = `textures/rocks/${pack.name}/${pack.name}`;
 
             return {
                 name: pack.name,
+                packIndex: index,
+                // One shared mesh per texture pack — avoids 100 duplicate WebGL buffers
+                mesh: new MyRockMesh(this.scene, `shared:${pack.name}`),
                 albedo: new CGFtexture(this.scene, `${basePath}-albedo.${pack.extension}`),
                 height: new CGFtexture(this.scene, `${basePath}-height.${pack.extension}`),
                 normal: new CGFtexture(this.scene, `${basePath}-normal-ogl.${pack.extension}`),
                 roughness: new CGFtexture(this.scene, `${basePath}-roughness.${pack.extension}`),
                 ao: new CGFtexture(this.scene, `${basePath}-ao.${pack.extension}`),
                 metallic: new CGFtexture(this.scene, `${basePath}-metallic.png`),
+                rocks: [], // rocks belonging to this texture group
             };
         });
     }
@@ -227,13 +231,10 @@ export class MyRocks extends CGFobject {
 
     addRock(rocks, random, index, offsetX, offsetZ) {
         const textureSet = this.textureSets[Math.floor(random() * this.textureSets.length)];
-        const rockSeed = `${this.pathSeed}:rock:${index}`;
         const randomVal = random();
         const scale = this.minScale + Math.pow(randomVal, 0.6) * (this.maxScale - this.minScale);
 
-        rocks.push({
-            mesh: new MyRockMesh(this.scene, rockSeed),
-            textureSet,
+        const rock = {
             x: offsetX,
             y: this.samplePlacementHeight(offsetX, offsetZ, scale),
             z: offsetZ,
@@ -242,7 +243,11 @@ export class MyRocks extends CGFobject {
             rotationZ: (random() - 0.5) * 0.35,
             scale,
             heightScale: 0.08 + random() * 0.08,
-        });
+        };
+
+        rocks.push(rock);
+        // Register into texture group for batched rendering
+        textureSet.rocks.push(rock);
     }
 
     samplePlacementHeight(x, z, scale) {
@@ -270,25 +275,29 @@ export class MyRocks extends CGFobject {
             s2max: 13.0,
         });
 
-        for (const rock of this.rocks) {
-            this.scene.pushMatrix();
-            this.scene.translate(rock.x, rock.y, rock.z);
-            this.scene.rotate(rock.rotationX, 1, 0, 0);
-            this.scene.rotate(rock.rotationY, 0, 1, 0);
-            this.scene.rotate(rock.rotationZ, 0, 0, 1);
-            this.scene.scale(rock.scale, rock.scale * 0.9, rock.scale);
+        // Bind textures once per group, then draw all rocks in that group.
+        // This replaces N*6 texture binds with groups*6 binds.
+        for (const group of this.textureSets) {
+            if (!group.rocks.length) continue;
 
-            rock.textureSet.albedo.bind(0);
-            rock.textureSet.height.bind(1);
-            rock.textureSet.normal.bind(2);
-            rock.textureSet.roughness.bind(3);
-            rock.textureSet.ao.bind(4);
-            rock.textureSet.metallic.bind(5);
+            group.albedo.bind(0);
+            group.height.bind(1);
+            group.normal.bind(2);
+            group.roughness.bind(3);
+            group.ao.bind(4);
+            group.metallic.bind(5);
 
-            this.shader.setUniformsValues({ uHeightScale: rock.heightScale });
-
-            rock.mesh.display();
-            this.scene.popMatrix();
+            for (const rock of group.rocks) {
+                this.scene.pushMatrix();
+                this.scene.translate(rock.x, rock.y, rock.z);
+                this.scene.rotate(rock.rotationX, 1, 0, 0);
+                this.scene.rotate(rock.rotationY, 0, 1, 0);
+                this.scene.rotate(rock.rotationZ, 0, 0, 1);
+                this.scene.scale(rock.scale, rock.scale * 0.9, rock.scale);
+                this.shader.setUniformsValues({ uHeightScale: rock.heightScale });
+                group.mesh.display();
+                this.scene.popMatrix();
+            }
         }
 
         this.scene.setActiveShader(this.scene.defaultShader);
