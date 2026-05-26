@@ -604,7 +604,7 @@ export class MyWheel extends CGFobject {
         this.scene.rotate(this.angZ, 0, 0, 1);
         this.scene.rotate(Math.PI / 2, 0, 1, 0);
 
-        this.scene.rotate(wheelSpin ?? 0, 0, 0, 1);
+        this.scene.rotate(-wheelSpin ?? 0, 0, 0, 1);
 
         this.rimA.display();
         for (const s of this.spokesA) s.display();
