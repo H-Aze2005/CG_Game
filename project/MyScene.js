@@ -1,4 +1,6 @@
 import { CGFscene, CGFcamera, CGFaxis } from "../lib/CGF.js";
+import "../lib/CGF_fix_indices.js";
+
 import { MyHaystack } from "./objects/MyHaystack.js";
 import { MySkyDome } from "./objects/MySkyDome.js";
 import { MyCloudLayer } from "./objects/MyCloudLayer.js";
@@ -9,6 +11,7 @@ import { MyGround } from "./MyGround.js";
 import { MyBarn } from "./objects/barn/MyBarn.js";
 import { MyRocks } from "./objects/MyRocks.js";
 import { MyGrass } from "./objects/MyGrass.js";
+import { MyWagon } from "./objects/MyWagon.js";
 import { MyDeliveryCircle } from "./objects/barn/MyDeliveryCircle.js";
 
 export class MyScene extends CGFscene {
@@ -40,7 +43,9 @@ export class MyScene extends CGFscene {
     this.skyDome = new MySkyDome(this);
     this.cloudLayer = new MyCloudLayer(this);
     this.ground = new MyGround(this, this.terrainRadius, 256, 96, this.seed);
-    this.haystack = new MyHaystack(this);
+    this.haystack = new MyHaystack(this, 0, 11);
+    this.haystack1 = new MyHaystack(this, 13, 11, 0);
+    this.haystack2 = new MyHaystack(this, -6, 11, 32, 0, Math.PI / 2, 0);
     this.barn = new MyBarn(this);
     this.rockCount = 50;
     this.rocks = new MyRocks(this, this.rockCount, this.seed, this.terrainRadius);
@@ -49,6 +54,7 @@ export class MyScene extends CGFscene {
     this.flower1 = new MyFlower(this, -5, 20, 10, 5, 5);
     this.flower2 = new MyFlower(this, 0, 20, 10, 10, 3);
     this.flower3 = new MyFlower(this, 5, 20, 10, 7, 8);
+    this.wagon = new MyWagon(this, 0, 0, 150);
     this.grass = new MyGrass(this, 200, this.seed, this.terrainRadius);
     this.deliveryCircle = new MyDeliveryCircle(this);
 
@@ -94,6 +100,8 @@ export class MyScene extends CGFscene {
   update(t) {
     this.cloudLayer.update(t / 1000);
     this.haystack.update(t);
+    this.haystack1.update(t);
+    this.haystack2.update(t);
     this.grass.update(t / 1000);
     this.deliveryCircle.update(t / 1000);
   }
@@ -141,12 +149,15 @@ export class MyScene extends CGFscene {
     } else {
     }
 
-    this.deliveryCircle.display();
-    this.haystack.display();
+    // this.haystack.display();
+    // this.haystack1.display();
+    // this.haystack2.display();
     this.rocks.display();
     this.flower1.display();
     this.flower2.display();
     this.flower3.display();
     this.grass.display();
+    this.wagon.display();
+    this.deliveryCircle.display();
   }
 }

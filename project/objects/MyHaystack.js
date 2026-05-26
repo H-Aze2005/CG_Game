@@ -7,13 +7,17 @@ import { MyHaystackArrow } from "./MyHaystackArrow.js";
  * @param scene - Reference to MyScene object
  */
 export class MyHaystack extends CGFobject {
-    constructor(scene, posX, posY, posZ, scale) {
+    constructor(scene, posX, posY, posZ, angleX, angleY, angleZ, scale, arrowFlag = true) {
         super(scene);
 
         this.posX   = posX   ?? 0;
-        this.posY   = posY   ?? 10;
+        this.posY   = posY   ?? 0;
         this.posZ   = posZ   ?? 0;
+        this.angleX = angleX ?? 0;
+        this.angleY = angleY ?? 0;
+        this.angleZ = angleZ ?? 0;
         this.scale  = scale  ?? 5;
+        this.arrowFlag = arrowFlag;
         this.height = 5 * this.scale;
         this.radius = 1 * this.scale;
         this.slices = 4;
@@ -23,7 +27,7 @@ export class MyHaystack extends CGFobject {
 
         this.sides = new MyHaystackSides(scene, this);
         this.caps  = new MyHaystackCaps(scene, this);
-        this.arrow = new MyHaystackArrow(scene, this.posX, this.posY, this.posZ, this.scale, this.height);
+        this.arrow = new MyHaystackArrow(scene, this.posX, this.posY, this.posZ, this.scale, this.height, this.angleX, this.angleY, this.angleZ);
 
         const h = this.height;
         const strapWidth = h * 0.08;
@@ -91,7 +95,10 @@ export class MyHaystack extends CGFobject {
 
     display() {
         this.scene.pushMatrix();
-        this.scene.translate(this.posX, this.posY, this.posZ);
+        this.scene.translate(this.posX, 10 + this.posY, this.posZ);
+        this.scene.rotate(this.angleX, 1, 0, 0);
+        this.scene.rotate(this.angleY, 0, 1, 0);
+        this.scene.rotate(this.angleZ, 0, 0, 1);
 
         // --- Hay ---
         this.scene.setActiveShader(this.haystackShader);
@@ -143,7 +150,7 @@ export class MyHaystack extends CGFobject {
         for (const strap of this.straps) strap.display();
 
         // --- Arrow ---
-        this.arrow.display();
+        if (this.arrowFlag) this.arrow.display();
 
         this.scene.setActiveShader(this.scene.defaultShader);
         this.scene.popMatrix();
