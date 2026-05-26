@@ -67,11 +67,14 @@ export class MyHaystackArrow extends CGFobject {
         this.arrowMat.setTexture(this.arrowTexAlbedo);
         this.arrowMat.setTextureWrap('REPEAT', 'REPEAT');
 
-        this.arrowShader = new CGFshader(
-            this.scene.gl,
-            'shaders/haystack/arrow.vert',
-            'shaders/haystack/arrow.frag'
-        );
+        if (!MyHaystackArrow.sharedArrowShader) {
+            MyHaystackArrow.sharedArrowShader = new CGFshader(
+                this.scene.gl,
+                'shaders/haystack/arrow.vert',
+                'shaders/haystack/arrow.frag'
+            );
+        }
+        this.arrowShader = MyHaystackArrow.sharedArrowShader;
     }
 
     initBuffers() {
@@ -190,8 +193,6 @@ export class MyHaystackArrow extends CGFobject {
 
         super.display();
         this.tail.display();
-
-        this.scene.setActiveShader(this.scene.defaultShader);
 
         this.scene.popMatrix();
     }

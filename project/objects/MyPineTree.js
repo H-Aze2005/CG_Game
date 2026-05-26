@@ -79,6 +79,11 @@ export class MyPineTree extends CGFobject {
     }
     
     display() {
+        this.displayTrunk();
+        this.displayLeaves();
+    }
+
+    displayTrunk() {
         this.scene.pushMatrix();
         this.scene.translate(this.posX, this.posY, this.posZ);
         
@@ -90,6 +95,13 @@ export class MyPineTree extends CGFobject {
         this.trunkMat.apply();
         this.trunk.display();
         
+        this.scene.popMatrix();
+    }
+
+    displayLeaves() {
+        this.scene.pushMatrix();
+        this.scene.translate(this.posX, this.posY, this.posZ);
+
         this.leavesAlbedo.bind(0);
         this.leavesHeightMap.bind(1);
         this.leavesNormalMap.bind(2);
@@ -98,7 +110,6 @@ export class MyPineTree extends CGFobject {
         this.leavesMat.apply();
         this.cones.forEach(cone => cone.display());
         
-        this.scene.setActiveShader(this.scene.defaultShader);
         this.scene.popMatrix();
     }
 

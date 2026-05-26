@@ -80,6 +80,11 @@ export class MyOakTree extends CGFobject {
     }
 
     display() {
+        this.displayTrunk();
+        this.displayLeaves();
+    }
+
+    displayTrunk() {
         this.scene.pushMatrix();
         this.scene.translate(this.posX, this.posY, this.posZ);
         
@@ -91,9 +96,11 @@ export class MyOakTree extends CGFobject {
         this.scene.setActiveShader(this.trunkShader);
         this.trunkMat.apply();
         this.trunk.display();
-        this.branches.forEach(branch => branch.display());
+        this.branches.forEach(branch => branch.displayTrunk());
         this.scene.popMatrix();
-        
+    }
+
+    displayLeaves() {
         this.scene.pushMatrix();
         this.leavesAlbedo.bind(0);
         this.leavesHeightMap.bind(1);
@@ -101,11 +108,15 @@ export class MyOakTree extends CGFobject {
         this.leavesShader.setUniformsValues({ uSampler: 0, uHeightMap: 1, uNormalMap: 2, uLightDir: [0.6, 1.0, 0.8] });
         this.scene.setActiveShader(this.leavesShader);
         this.leavesMat.apply();
-        this.scene.translate(this.posX, 5 *(this.height - 20) / 3, this.posZ);
+        this.scene.translate(this.posX, this.posY, this.posZ);
+        this.scene.pushMatrix();
+        this.scene.translate(0, 5 *(this.height - 20) / 3, 0);
         this.scene.scale(2 * this.leavesRadius / 3, 2 * this.leavesRadius / 3, 2 * this.leavesRadius / 3);
         this.spheres.forEach(sphere => sphere.display());
-        
-        this.scene.setActiveShader(this.scene.defaultShader);
+        this.scene.popMatrix();
+
+        this.branches.forEach(branch => branch.displayLeaves());
+
         this.scene.popMatrix();
     }
 
@@ -145,6 +156,11 @@ export class MyBranch extends CGFobject {
     }
 
     display() {
+        this.displayTrunk();
+        this.displayLeaves();
+    }
+
+    displayTrunk() {
         this.scene.pushMatrix();
 
         this.scene.translate(this.posX, this.posY, this.posZ);
@@ -153,10 +169,20 @@ export class MyBranch extends CGFobject {
         this.scene.rotate(this.azimuth, 0, 0, 1);
         if (this.offset !== 0) this.scene.translate(this.offset, 0, 0);
 
-        const prevShader = this.scene.activeShader || this.scene.defaultShader;
         if (this.trunkShader) this.scene.setActiveShader(this.trunkShader);
         if (this.trunkMat) this.trunkMat.apply();
         this.branch.display();
+        this.scene.popMatrix();
+    }
+
+    displayLeaves() {
+        this.scene.pushMatrix();
+
+        this.scene.translate(this.posX, this.posY, this.posZ);
+
+        this.scene.rotate(this.tilt, 0, 1, 0);
+        this.scene.rotate(this.azimuth, 0, 0, 1);
+        if (this.offset !== 0) this.scene.translate(this.offset, 0, 0);
 
         if (this.leavesShader) this.scene.setActiveShader(this.leavesShader);
         if (this.leavesMat) this.leavesMat.apply();
@@ -166,8 +192,6 @@ export class MyBranch extends CGFobject {
         this.scene.scale(leafScale, leafScale, leafScale);
         this.leaf.display();
         this.scene.popMatrix();
-
-        this.scene.setActiveShader(prevShader);
 
         this.scene.popMatrix();
     }

@@ -73,7 +73,13 @@ export class MyTrees extends CGFobject {
         }
 
         for (const tree of this.trees) {
-            tree.display();
+            tree.displayTrunk();
         }
+
+        for (const tree of this.trees) {
+            tree.displayLeaves();
+        }
+
+        this.scene.setActiveShader(this.scene.defaultShader);
     }
 }
