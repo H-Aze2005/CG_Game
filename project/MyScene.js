@@ -1,4 +1,5 @@
 import { CGFscene, CGFcamera, CGFaxis } from "../lib/CGF.js";
+import "../lib/CGF_fix_indices.js";
 import { MyHaystacks } from "./objects/MyHaystacks.js";
 import { MySkyDome } from "./objects/MySkyDome.js";
 import { MyCloudLayer } from "./objects/MyCloudLayer.js";
@@ -9,6 +10,7 @@ import { MyGrass } from "./objects/MyGrass.js";
 import { MyTrees } from "./objects/MyTrees.js";
 import { MyFlowers } from "./objects/MyFlowers.js";
 import { GameOverlay } from "./GameOverlay.js";
+import { MyWagon } from "./objects/MyWagon.js";
 import { MyDeliveryCircle } from "./objects/barn/MyDeliveryCircle.js";
 
 export class MyScene extends CGFscene {
@@ -60,6 +62,7 @@ export class MyScene extends CGFscene {
     this.trees = new MyTrees(this, this.treeCount, this.seed, this.terrainRadius);
     this.flowers = new MyFlowers(this, this.flowerCount, this.seed, this.terrainRadius);
     this.grass = new MyGrass(this, this.grassCount, this.seed, this.terrainRadius);
+    this.wagon = new MyWagon(this, 0, 0, 150);
     this.deliveryCircle = new MyDeliveryCircle(this);
 
     // GUI-controlled flags
@@ -338,5 +341,7 @@ export class MyScene extends CGFscene {
       this.frameCount = 0;
       this.lastFrameTime = now;
     }
+    this.wagon.display();
+    this.deliveryCircle.display();
   }
 }
