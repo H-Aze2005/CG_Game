@@ -59,11 +59,14 @@ export class MyHaystack extends CGFobject {
         this.haystackMat.setTexture(this.texAlbedo);
         this.haystackMat.setTextureWrap('REPEAT', 'REPEAT');
 
-        this.haystackShader = new CGFshader(
-            this.scene.gl,
-            'shaders/haystack/haystack.vert',
-            'shaders/haystack/haystack.frag'
-        );
+        if (!MyHaystack.sharedHaystackShader) {
+            MyHaystack.sharedHaystackShader = new CGFshader(
+                this.scene.gl,
+                'shaders/haystack/haystack.vert',
+                'shaders/haystack/haystack.frag'
+            );
+        }
+        this.haystackShader = MyHaystack.sharedHaystackShader;
     }
 
     initStrapMaterials() {
@@ -82,11 +85,14 @@ export class MyHaystack extends CGFobject {
         this.haystackStrapMat.setTexture(this.strapTexAlbedo);
         this.haystackStrapMat.setTextureWrap('REPEAT', 'REPEAT');
 
-        this.haystackStrapShader = new CGFshader(
-            this.scene.gl,
-            'shaders/haystack/haystack_strap.vert',
-            'shaders/haystack/haystack_strap.frag'
-        );
+        if (!MyHaystack.sharedHaystackStrapShader) {
+            MyHaystack.sharedHaystackStrapShader = new CGFshader(
+                this.scene.gl,
+                'shaders/haystack/haystack_strap.vert',
+                'shaders/haystack/haystack_strap.frag'
+            );
+        }
+        this.haystackStrapShader = MyHaystack.sharedHaystackStrapShader;
     }
 
     update (t) {
@@ -94,6 +100,13 @@ export class MyHaystack extends CGFobject {
     }
 
     display() {
+        this.displayHay();
+        this.displayStraps();
+        this.displayArrow();
+        this.scene.setActiveShader(this.scene.defaultShader);
+    }
+
+    displayHay() {
         this.scene.pushMatrix();
         this.scene.translate(this.posX, this.posY, this.posZ);
         this.scene.rotate(this.angleX, 1, 0, 0);
@@ -126,6 +139,16 @@ export class MyHaystack extends CGFobject {
         this.sides.display();
         this.caps.display();
 
+        this.scene.popMatrix();
+    }
+
+    displayStraps() {
+        this.scene.pushMatrix();
+        this.scene.translate(this.posX, this.posY, this.posZ);
+        this.scene.rotate(this.angleX, 1, 0, 0);
+        this.scene.rotate(this.angleY, 0, 1, 0);
+        this.scene.rotate(this.angleZ, 0, 0, 1);
+
         // --- Straps ---
         this.scene.setActiveShader(this.haystackStrapShader);
 
@@ -149,10 +172,17 @@ export class MyHaystack extends CGFobject {
 
         for (const strap of this.straps) strap.display();
 
-        // --- Arrow ---
-        if (this.arrowFlag) this.arrow.display();
+        this.scene.popMatrix();
+    }
 
-        this.scene.setActiveShader(this.scene.defaultShader);
+    displayArrow() {
+        if (!this.arrowFlag) return;
+        this.scene.pushMatrix();
+        this.scene.translate(this.posX, this.posY, this.posZ);
+        this.scene.rotate(this.angleX, 1, 0, 0);
+        this.scene.rotate(this.angleY, 0, 1, 0);
+        this.scene.rotate(this.angleZ, 0, 0, 1);
+        this.arrow.display();
         this.scene.popMatrix();
     }
 

@@ -87,9 +87,23 @@ export class MyHaystacks extends CGFobject {
   display() {
     for (const haystack of this.haystacks) {
       if (haystack.active) {
-        haystack.instance.display();
+        haystack.instance.displayHay();
       }
     }
+
+    for (const haystack of this.haystacks) {
+      if (haystack.active) {
+        haystack.instance.displayStraps();
+      }
+    }
+
+    for (const haystack of this.haystacks) {
+      if (haystack.active) {
+        haystack.instance.displayArrow();
+      }
+    }
+
+    this.scene.setActiveShader(this.scene.defaultShader);
   }
 
   tryPickup(cameraPosition) {

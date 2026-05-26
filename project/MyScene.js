@@ -290,6 +290,16 @@ export class MyScene extends CGFscene {
     this.setEmission(0.0, 0.0, 0.0, 1);
   }
 
+  setActiveShader(shader) {
+    if (this.activeShader === shader) return;
+    super.setActiveShader(shader);
+  }
+
+  setActiveShaderSimple(shader) {
+    if (this.activeShader === shader) return;
+    super.setActiveShaderSimple(shader);
+  }
+
 
   display() {
     this.gl.viewport(0, 0, this.gl.canvas.width, this.gl.canvas.height);

@@ -42,11 +42,14 @@ export class MyFlower extends CGFobject {
 
     initMat(petalColor, pistilColor) {
 
-        this.flowersShader = new CGFshader(
-            this.scene.gl,
-            'shaders/flower/flowers.vert',
-            'shaders/flower/flowers.frag'
-        );
+        if (!MyFlower.sharedFlowersShader) {
+            MyFlower.sharedFlowersShader = new CGFshader(
+                this.scene.gl,
+                'shaders/flower/flowers.vert',
+                'shaders/flower/flowers.frag'
+            );
+        }
+        this.flowersShader = MyFlower.sharedFlowersShader;
 
         // --- STEM MATERIAL ---
         this.stemAlbedo = new CGFtexture(this.scene, 'textures/flower/flower-stem_albedo.png');
@@ -162,7 +165,6 @@ export class MyFlower extends CGFobject {
         }
         this.scene.popMatrix();
 
-        this.scene.setActiveShader(this.scene.defaultShader);
     }
 
     enableNormalViz() {

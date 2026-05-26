@@ -86,5 +86,7 @@ export class MyFlowers extends CGFobject {
         for (const flower of this.flowers) {
             flower.display();
         }
+
+        this.scene.setActiveShader(this.scene.defaultShader);
     }
 }
