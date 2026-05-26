@@ -1,6 +1,6 @@
 # CG 2025/2026
 
-## Group T0xG0y
+## Group T03G02
 | Name                            | Number    | E-Mail             |
 | --------------------------------| --------- | ------------------ |
 | Maria Ferreira de Jesus         | 202306762 | up202306762@up.pt  |
