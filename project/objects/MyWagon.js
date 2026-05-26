@@ -33,7 +33,7 @@ export class MyWagon extends CGFobject {
             new MyWoodenPlanks(this.scene, 6.5, 0, -1.5, Math.PI / 2, 0, 0, 27, 41, D), // bottom
         ]
 
-        this.clothCover = new MyClothCover(this.scene, 4.0, 2.0, 1.4, 0.066, 20, 14, this.posX, this.posY, this.posZ);
+        this.clothCover = new MyClothCover(this.scene, 4.0, 2.0, 1.4, 0.066, 20, 14);
 
         this.wheels = [
             new MyWheel(this.scene, -9, 0, 3, 0, 0, 0, 8, 2), // front left
