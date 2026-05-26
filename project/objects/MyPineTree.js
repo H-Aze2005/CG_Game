@@ -1,12 +1,13 @@
 import { CGFobject, CGFappearance, CGFtexture, CGFshader } from "../../lib/CGF.js";
 import { MyCylinder } from "./MyCylinder.js";
 import { MyCone } from "./MyCone.js";
+import { createSeededRandom } from "../MyGroundPaths.js";
 
 /**
  * Pine tree: 
  */
 export class MyPineTree extends CGFobject {
-    constructor(scene, posX, posY, posZ, scale) {
+    constructor(scene, posX, posY, posZ, scale, treeSeed = Date.now()) {
         super(scene);
 
         this.posX = posX ?? 0;
@@ -15,18 +16,20 @@ export class MyPineTree extends CGFobject {
         this.height = 50 * (scale ?? 1);
         this.trunkRadius = 3 * (scale ?? 1);
         this.leavesRadius = 20 * (scale ?? 1);
+        this.treeSeed = treeSeed;
 
         this.initBuffers();
         this.initMat();
     }
 
     initBuffers() {
-        let randomTrunkHeight = Math.floor(Math.random() * 20);
+        const random = createSeededRandom(`${this.treeSeed}:pine`);
+        let randomTrunkHeight = Math.floor(random() * 20);
         this.trunk = new MyCylinder(this.scene, this.height + randomTrunkHeight, this.trunkRadius);
 
-        let randomTilt1 = Math.random() * 6 - 3;
-        let randomTilt2 = Math.random() * 6 - 3;
-        let randomTilt3 = Math.random() * 6 - 3;
+        let randomTilt1 = random() * 6 - 3;
+        let randomTilt2 = random() * 6 - 3;
+        let randomTilt3 = random() * 6 - 3;
         this.cones = [
             new MyCone(this.scene, this.height * 0.55, this.leavesRadius * 0.4, 0, (this.height + randomTrunkHeight) * 1.70, 0, randomTilt3),
             new MyCone(this.scene, this.height * 0.65, this.leavesRadius * 0.6, 0, (this.height + randomTrunkHeight) * 1.30, 0, randomTilt2),

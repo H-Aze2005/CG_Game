@@ -1,7 +1,7 @@
 import { CGFobject } from '../../lib/CGF.js';
 
 export class MyCylinder extends CGFobject {
-    constructor(scene, height, radius, posX, posY, posZ) {
+    constructor(scene, height, radius, posX, posY, posZ, angX, angY, angZ) {
         super(scene);
 
         this.slices = 20;
@@ -12,6 +12,9 @@ export class MyCylinder extends CGFobject {
         this.posX = posX ?? 0;
         this.posY = posY ?? 0;
         this.posZ = posZ ?? 0;
+        this.angX = angX ?? 0;
+        this.angY = angY ?? 0;
+        this.angZ = angZ ?? 0;
 
         this.initBuffers();
     }
@@ -24,8 +27,8 @@ export class MyCylinder extends CGFobject {
 
         const alphaAng = 2 * Math.PI / this.slices;
         const stacksPerUnit = this.stacks;
-        const totalStacks = stacksPerUnit * this.height;
-        const stackHeight = 1 / stacksPerUnit;
+        const totalStacks = Math.max(1, Math.floor(stacksPerUnit * this.height));
+        const stackHeight = this.height / totalStacks;
 
         for (let j = 0; j <= totalStacks; j++) {
             const z = j * stackHeight;
@@ -49,6 +52,9 @@ export class MyCylinder extends CGFobject {
 
                 this.indices.push(current, next, nextNext);
                 this.indices.push(current, nextNext, currentNext);
+
+                this.indices.push(current, nextNext, next);
+                this.indices.push(current, currentNext, nextNext);
             }
         }
 
@@ -59,10 +65,13 @@ export class MyCylinder extends CGFobject {
         display() {
             this.scene.pushMatrix();
             this.scene.translate(this.posX, this.posY, this.posZ);
+            this.scene.rotate(this.angX, 1, 0, 0);
+            this.scene.rotate(this.angY, 0, 1, 0);
+            this.scene.rotate(this.angZ, 0, 0, 1);
             this.scene.rotate(-Math.PI / 2, 1, 0, 0);
             super.display();
             this.scene.popMatrix();
         }
         
     }
-
+    
