@@ -47,15 +47,15 @@ export class MyScene extends CGFscene {
     this.haystack1 = new MyHaystack(this, 13, 11, 0);
     this.haystack2 = new MyHaystack(this, -6, 11, 32, 0, Math.PI / 2, 0);
     this.barn = new MyBarn(this);
-    this.rockCount = 100;
+    this.rockCount = 50;
     this.rocks = new MyRocks(this, this.rockCount, this.seed, this.terrainRadius);
     this.oakTree = new MyOakTree(this);
     this.pineTree = new MyPineTree(this);
     this.flower1 = new MyFlower(this, -5, 20, 10, 5, 5);
     this.flower2 = new MyFlower(this, 0, 20, 10, 10, 3);
     this.flower3 = new MyFlower(this, 5, 20, 10, 7, 8);
-    this.grass = new MyGrass(this, 1000, this.seed, this.terrainRadius);
     this.wagon = new MyWagon(this, 0, 0, 150);
+    this.grass = new MyGrass(this, 200, this.seed, this.terrainRadius);
     this.deliveryCircle = new MyDeliveryCircle(this);
 
     // GUI-controlled flags
