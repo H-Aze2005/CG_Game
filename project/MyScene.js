@@ -49,7 +49,7 @@ export class MyScene extends CGFscene {
     this.ground = new MyGround(this, this.terrainRadius, 256, 96, this.seed);
     this.haystacks = new MyHaystacks(this, {
       count: this.haystackCount,
-      pickupRadius: 100,
+      pickupRadius: 150,
       minScale: 3.5,
       maxScale: 6.0,
       terrainRadius: this.terrainRadius,
@@ -62,7 +62,8 @@ export class MyScene extends CGFscene {
     this.trees = new MyTrees(this, this.treeCount, this.seed, this.terrainRadius);
     this.flowers = new MyFlowers(this, this.flowerCount, this.seed, this.terrainRadius);
     this.grass = new MyGrass(this, this.grassCount, this.seed, this.terrainRadius);
-    this.wagon = new MyWagon(this, 0, 0, 150);
+    this.wagon = new MyWagon(this, 0, 0, 150, 0);
+    
     this.deliveryCircle = new MyDeliveryCircle(this);
 
     // GUI-controlled flags
@@ -86,7 +87,9 @@ export class MyScene extends CGFscene {
 
     this.gameState = "loading";
     this.overlay = new GameOverlay();
-    this.overlay.show("Loading... Press Enter to start");
+    this.overlay.show("Loading...\nPress Enter to start");
+
+    this.cameraMode = "Trailing Wagon"
 
     // Enable update() callback at ~20 fps
     this.setUpdatePeriod(50);
@@ -95,6 +98,7 @@ export class MyScene extends CGFscene {
   pickupHaystack() {
     this.health += 5;
     this.carriedHaystacks++;
+    this.wagon.haystackNr++;
   }
 
   leaveHaystack() {
@@ -103,6 +107,7 @@ export class MyScene extends CGFscene {
     }
 
     this.carriedHaystacks--;
+    this.wagon.haystackNr--;
     this.haystacksDelivered++;
     this.score += 5;
     this.health = Math.min(100, this.health + 10);
@@ -141,7 +146,7 @@ export class MyScene extends CGFscene {
     // Hale
     const pickupPressed = this.gui.isKeyPressed("KeyP");
     if (pickupPressed && !this.prevPickupKey) {
-      if (this.haystacks.tryPickup(this.camera.position)) {
+      if (this.haystacks.tryPickup(vec3.fromValues(this.wagon.posX, this.wagon.posY, this.wagon.posZ))) {
         this.pickupHaystack();
       }
       text+=" P ";
@@ -273,6 +278,41 @@ export class MyScene extends CGFscene {
     this.grass.update(t / 1000);
     this.deliveryCircle.update(t / 1000);
     this.wagon.update(delta);
+
+    if (this.cameraMode === "Trailing Wagon") {
+      const distance = 180;
+      const height = 75;
+
+      const camX = this.wagon.posX + Math.sin(this.wagon.angY) * distance;
+      const camY = this.wagon.posY + height;
+      const camZ = this.wagon.posZ + Math.cos(this.wagon.angY) * distance;
+
+      this.camera.setPosition(vec3.fromValues(camX, camY, camZ));
+      this.camera.set
+      this.camera.setTarget(vec3.fromValues(this.wagon.posX, this.wagon.posY + 50, this.wagon.posZ));
+    } else if (this.cameraMode === "Facing Wagon") {
+      const distance = 180;
+      const height = 50;
+
+      const camX = this.wagon.posX - Math.sin(this.wagon.angY) * distance;
+      const camY = this.wagon.posY + height;
+      const camZ = this.wagon.posZ - Math.cos(this.wagon.angY) * distance;
+
+      this.camera.setPosition(vec3.fromValues(camX, camY, camZ));
+      this.camera.set
+      this.camera.setTarget(vec3.fromValues(this.wagon.posX, this.wagon.posY + 20, this.wagon.posZ));
+    } else if (this.cameraMode === "Above Wagon") {
+      const height = 500;
+      const tilt = 30;
+
+      const camX = this.wagon.posX + Math.sin(this.wagon.angY) * tilt;
+      const camY = this.wagon.posY + height;
+      const camZ = this.wagon.posZ + Math.cos(this.wagon.angY) * tilt;
+
+      this.camera.setPosition(vec3.fromValues(camX, camY, camZ));
+      this.camera.set
+      this.camera.setTarget(vec3.fromValues(this.wagon.posX, this.wagon.posY, this.wagon.posZ));
+    }
 
     this.checkKeys();
   }

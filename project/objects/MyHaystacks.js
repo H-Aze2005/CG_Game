@@ -106,8 +106,8 @@ export class MyHaystacks extends CGFobject {
     this.scene.setActiveShader(this.scene.defaultShader);
   }
 
-  tryPickup(cameraPosition) {
-    if (!cameraPosition) {
+  tryPickup(wagonPosition) {
+    if (!wagonPosition) {
       return false;
     }
 
@@ -120,8 +120,8 @@ export class MyHaystacks extends CGFobject {
         continue;
       }
 
-      const dx = cameraPosition[0] - haystack.x;
-      const dz = cameraPosition[2] - haystack.z;
+      const dx = wagonPosition[0] - haystack.x;
+      const dz = wagonPosition[2] - haystack.z;
       const distSq = dx * dx + dz * dz;
 
       if (distSq < radiusSq && distSq < closestDistSq) {
