@@ -54,7 +54,6 @@ export class MyDeliveryCircle extends CGFobject {
 
             const levelPositions = [...corePositions, ...flankPositions, ...tipPositions];
 
-            console.log(levelPositions.length);
             for (const pos of levelPositions) {
                 this.haystacks.push(
                     new MyHaystack(this.scene, pos.x, baseY, pos.z, 0, pos.angY, 0, 4.0 - (level * 0.2), false)

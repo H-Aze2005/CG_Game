@@ -156,32 +156,13 @@ export class MyHaystacks extends CGFobject {
         if (!tooClose) break;
     }
 
-    const newScale = this.minScale + Math.random() * (this.maxScale - this.minScale);
-    const y = this.sampleGroundHeight(x, z) + newScale;
-
     // Update the wrapper object (used by tryPickup for distance checks)
     haystack.x     = x;
-    haystack.y     = y;
     haystack.z     = z;
-    haystack.scale = newScale;
 
     // Update the actual MyHaystack instance (used for rendering)
     haystack.instance.posX   = x;
-    haystack.instance.posY   = y;
     haystack.instance.posZ   = z;
-    haystack.instance.scale  = newScale;
-    haystack.instance.height = 5 * newScale;
-    haystack.instance.radius = 1 * newScale;
     haystack.instance.angleY = Math.random() * Math.PI * 2;
-
-    // Rebuild strap geometry to match new scale
-    const h = haystack.instance.height;
-    const strapWidth = h * 0.08;
-    const s1c = h / 3, s2c = 2 * h / 3;
-    haystack.instance.s1min = Math.max(0, s1c - strapWidth / 2);
-    haystack.instance.s1max = Math.min(h, s1c + strapWidth / 2);
-    haystack.instance.s2min = Math.max(0, s2c - strapWidth / 2);
-    haystack.instance.s2max = Math.min(h, s2c + strapWidth / 2);
-    for (const strap of haystack.instance.straps) strap.initBuffers();
   }
 }

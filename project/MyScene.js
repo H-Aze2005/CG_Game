@@ -76,7 +76,7 @@ export class MyScene extends CGFscene {
 
     // Stats
     this.score = 0;
-    this.maxHealth = 20;
+    this.maxHealth = 100;
     this.health = this.maxHealth;
     this.haystacksDelivered = 0;
     this.healthTickMs = 0;
