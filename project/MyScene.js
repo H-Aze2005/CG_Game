@@ -49,7 +49,7 @@ export class MyScene extends CGFscene {
     this.ground = new MyGround(this, this.terrainRadius, 256, 96, this.seed);
     this.haystacks = new MyHaystacks(this, {
       count: this.haystackCount,
-      pickupRadius: 100,
+      pickupRadius: 150,
       minScale: 3.5,
       maxScale: 6.0,
       terrainRadius: this.terrainRadius,
@@ -62,8 +62,9 @@ export class MyScene extends CGFscene {
     this.trees = new MyTrees(this, this.treeCount, this.seed, this.terrainRadius);
     this.flowers = new MyFlowers(this, this.flowerCount, this.seed, this.terrainRadius);
     this.grass = new MyGrass(this, this.grassCount, this.seed, this.terrainRadius);
-    this.wagon = new MyWagon(this, 0, 0, 150);
-    this.deliveryCircle = new MyDeliveryCircle(this);
+    this.wagon = new MyWagon(this, 0, 0, 150, 0);
+    
+    this.deliveryCircle = new MyDeliveryCircle(this, -5, -1, 40, 40);
 
     // GUI-controlled flags
     this.displayAxis = false;
@@ -86,15 +87,17 @@ export class MyScene extends CGFscene {
 
     this.gameState = "loading";
     this.overlay = new GameOverlay();
-    this.overlay.show("Loading... Press Enter to start");
+    this.overlay.show("Loading...\nPress Enter to start");
+
+    this.cameraMode = "Trailing Wagon"
 
     // Enable update() callback at ~20 fps
     this.setUpdatePeriod(50);
   }
 
   pickupHaystack() {
-    this.health += 5;
     this.carriedHaystacks++;
+    this.wagon.haystackNr++;
   }
 
   leaveHaystack() {
@@ -102,7 +105,16 @@ export class MyScene extends CGFscene {
       return false;
     }
 
+    if (!this.deliveryCircle.isWagonInZone(this.wagon.posX, this.wagon.posZ)) {
+      return false;
+    }
+
+    if (!this.deliveryCircle.receiveHaystack()) {
+      return false;
+    }
+
     this.carriedHaystacks--;
+    this.wagon.haystackNr--;
     this.haystacksDelivered++;
     this.score += 5;
     this.health = Math.min(100, this.health + 10);
@@ -110,37 +122,35 @@ export class MyScene extends CGFscene {
   }
 
   checkKeys() {
-    var text="Keys pressed: ";
     var keysPressed=false;
 
     // Movement
     if (this.gui.isKeyPressed("KeyA")) {
-      text+=" A ";
+      this.wagon.move(0.001, 0);
       keysPressed=true;
     }
 
     if (this.gui.isKeyPressed("KeyS")) {
-      text+=" S ";
+      this.wagon.move(0, -1);
       keysPressed=true;
     }
 
     if (this.gui.isKeyPressed("KeyD")) {
-      text+=" D ";
+      this.wagon.move(-0.001, 0);
       keysPressed=true;
     }
 
     if (this.gui.isKeyPressed("KeyW")) {
-      text+=" W ";
+      this.wagon.move(0, 1);
       keysPressed=true;
     }
 
     // Hale
     const pickupPressed = this.gui.isKeyPressed("KeyP");
     if (pickupPressed && !this.prevPickupKey) {
-      if (this.haystacks.tryPickup(this.camera.position)) {
+      if (this.carriedHaystacks < 6 && this.haystacks.tryPickup(vec3.fromValues(this.wagon.posX, this.wagon.posY, this.wagon.posZ))) {
         this.pickupHaystack();
       }
-      text+=" P ";
       keysPressed=true;
     }
     this.prevPickupKey = pickupPressed;
@@ -148,14 +158,10 @@ export class MyScene extends CGFscene {
     const leavePressed = this.gui.isKeyPressed("KeyL");
     if (leavePressed && !this.prevLeaveKey) {
       if (this.leaveHaystack()) {
-        text+=" L ";
         keysPressed=true;
       }
     }
     this.prevLeaveKey = leavePressed;
-
-    if (keysPressed)
-      console.log(text);
   }
 
   rebuildGround() {
@@ -222,7 +228,7 @@ export class MyScene extends CGFscene {
       0.6,           // wider FOV for landscape feel
       0.1,
       20000,
-      vec3.fromValues(0, 5, 20),
+      vec3.fromValues(0, 200, 500),
       vec3.fromValues(0, 2, 0)
     );
   }
@@ -268,6 +274,45 @@ export class MyScene extends CGFscene {
     this.haystacks.update(t);
     this.grass.update(t / 1000);
     this.deliveryCircle.update(t / 1000);
+    this.wagon.update(delta);
+
+    if (this.cameraMode === "Trailing Wagon") {
+      const distance = 180;
+      const height = 75;
+
+      const camX = this.wagon.posX + Math.sin(this.wagon.angY) * distance;
+      const camY = this.wagon.posY + height;
+      const camZ = this.wagon.posZ + Math.cos(this.wagon.angY) * distance;
+
+      this.camera.setPosition(vec3.fromValues(camX, camY, camZ));
+      this.camera.set
+      this.camera.setTarget(vec3.fromValues(this.wagon.posX, this.wagon.posY + 50, this.wagon.posZ));
+    } else if (this.cameraMode === "Facing Wagon") {
+      const distance = 180;
+      const height = 50;
+
+      const camX = this.wagon.posX - Math.sin(this.wagon.angY) * distance;
+      const camY = this.wagon.posY + height;
+      const camZ = this.wagon.posZ - Math.cos(this.wagon.angY) * distance;
+
+      this.camera.setPosition(vec3.fromValues(camX, camY, camZ));
+      this.camera.set
+      this.camera.setTarget(vec3.fromValues(this.wagon.posX, this.wagon.posY + 20, this.wagon.posZ));
+    } else if (this.cameraMode === "Above Wagon") {
+      const height = 500;
+      const tilt = 30;
+
+      const camX = this.wagon.posX + Math.sin(this.wagon.angY) * tilt;
+      const camY = this.wagon.posY + height;
+      const camZ = this.wagon.posZ + Math.cos(this.wagon.angY) * tilt;
+
+      this.camera.setPosition(vec3.fromValues(camX, camY, camZ));
+      this.camera.set
+      this.camera.setTarget(vec3.fromValues(this.wagon.posX, this.wagon.posY, this.wagon.posZ));
+    }
+
+    const inZone = this.deliveryCircle.isWagonInZone(this.wagon.posX, this.wagon.posZ);
+    this.deliveryCircle.setActive(inZone);
 
     this.checkKeys();
   }
@@ -279,6 +324,11 @@ export class MyScene extends CGFscene {
     this.healthTickMs = 0;
     this.lastUpdateTime = timeMs;
     this.carriedHaystacks = 0;
+    this.deliveryCircle.deliveredCount = 0;
+    this.wagon.haystackNr = 0;
+    this.wagon.posX = 0;
+    this.wagon.posZ = 150;
+    this.wagon.angY = 0;
     this.gameState = "playing";
   }
 

@@ -113,6 +113,7 @@ export class MyInterface extends CGFinterface {
     controlsFolder.add(this.scene, 'seed', 0, 1000000, 1).name('Seed').onChange((value) => {
         this.scheduleSceneRefresh(() => this.scene.setSeed(value));
     });
+    controlsFolder.add(this.scene, 'cameraMode', ["Free", "Trailing Wagon", "Facing Wagon", "Above Wagon"]);
 
     // Scene Elements
     const groundElemsFolder = this.gui.addFolder('Ground Elements');

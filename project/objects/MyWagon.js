@@ -2,6 +2,7 @@ import { CGFobject, CGFappearance, CGFtexture, CGFshader } from "../../lib/CGF.j
 import { MyCylinder } from "./MyCylinder.js";
 import { MyHorse } from "./MyHorse.js";
 import { MyDonut } from "./MyDonut.js";
+import { MyHaystack } from "./MyHaystack.js";
 
 /**
  * Wagon: 
@@ -18,8 +19,24 @@ export class MyWagon extends CGFobject {
         this.angZ = angZ ?? 0;
         this.haystackNr = haystackNr ?? 1;
 
+        this.wheelSpin = 0;
+
         this.initBuffers();
         this.initMat();
+    }
+
+    update(delta) {
+        this.dt = delta;
+    }
+
+    move(deltaAngle, forward) {
+        const speed = 0.1;
+
+        this.angY += deltaAngle * this.dt;
+        this.posX += forward * -Math.sin(this.angY) * speed * this.dt;
+        this.posZ += forward * -Math.cos(this.angY) * speed * this.dt;
+
+        this.wheelSpin += forward * speed * this.dt / 8;
     }
 
     initBuffers() {
@@ -58,6 +75,22 @@ export class MyWagon extends CGFobject {
 
             new MyDonut(this.scene, 6, 1, 16, 8, 6.5, 24, -45.5, Math.PI / 4, 0, 0),
         ]
+
+        const MAX_HAYSTACKS = 6;
+        this.haystacks = [];
+        for (let i = 0; i < MAX_HAYSTACKS; i++) {
+            const col = i % 3;
+            const horizontal = col == 2;
+
+            const stack = Math.floor(i/3);
+            const scale = 5 - stack/2;
+            const x = horizontal ? -6 : 0.5 + col * 12;
+            const y = stack * 10 + 5;
+            const z = horizontal ? 6 : 10;
+            const angY = horizontal ? Math.PI / 2 : 0;
+
+            this.haystacks.push(new MyHaystack(this.scene, x, y, z, 0, angY, Math.PI / 2, scale, false));
+        }
     }
 
     initMat() {
@@ -115,7 +148,7 @@ export class MyWagon extends CGFobject {
         }
 
         for (let wheel of this.wheels) {
-            wheel.display();
+            wheel.display(this.wheelSpin);
         }
 
         for (let part of this.tongParts) {
@@ -132,6 +165,13 @@ export class MyWagon extends CGFobject {
         }
 
         this.horse.display();
+
+        for (let i = 0; i < this.haystacks.length; i++) {
+            if (i < this.haystackNr) {
+                this.haystacks[i].display();
+            }
+        }
+
         this.scene.popMatrix();
     }
 
@@ -580,13 +620,15 @@ export class MyWheel extends CGFobject {
             this.spokesB.push(new MySpoke(this.scene, (i / N) * 2 * Math.PI, hub, R - rim, sw));
     }
  
-    display() {
+    display(wheelSpin) {
         this.scene.pushMatrix();
         this.scene.translate(this.posX, this.posY, this.posZ);
         this.scene.rotate(this.angX, 1, 0, 0);
         this.scene.rotate(this.angY, 0, 1, 0);
         this.scene.rotate(this.angZ, 0, 0, 1);
         this.scene.rotate(Math.PI / 2, 0, 1, 0);
+
+        this.scene.rotate(-wheelSpin ?? 0, 0, 0, 1);
 
         this.rimA.display();
         for (const s of this.spokesA) s.display();

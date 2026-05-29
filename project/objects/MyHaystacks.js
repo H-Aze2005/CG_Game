@@ -106,8 +106,8 @@ export class MyHaystacks extends CGFobject {
     this.scene.setActiveShader(this.scene.defaultShader);
   }
 
-  tryPickup(cameraPosition) {
-    if (!cameraPosition) {
+  tryPickup(wagonPosition) {
+    if (!wagonPosition) {
       return false;
     }
 
@@ -120,8 +120,8 @@ export class MyHaystacks extends CGFobject {
         continue;
       }
 
-      const dx = cameraPosition[0] - haystack.x;
-      const dz = cameraPosition[2] - haystack.z;
+      const dx = wagonPosition[0] - haystack.x;
+      const dz = wagonPosition[2] - haystack.z;
       const distSq = dx * dx + dz * dz;
 
       if (distSq < radiusSq && distSq < closestDistSq) {
@@ -134,7 +134,35 @@ export class MyHaystacks extends CGFobject {
       return false;
     }
 
-    closest.active = false;
+    this._relocate(closest);
     return true;
+  }
+
+  _relocate(haystack) {
+    const MIN_SPACING = 30;
+    const MAX_ATTEMPTS = 20;
+
+    let x, z;
+    for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt++) {
+        const angle = Math.random() * Math.PI * 2;
+        const radius = Math.random() * this.terrainRadius * 0.8;
+        x = Math.cos(angle) * radius;
+        z = Math.sin(angle) * radius;
+
+        const tooClose = this.haystacks.some(other =>
+            other !== haystack &&
+            Math.hypot(other.x - x, other.z - z) < MIN_SPACING  // fix: other.x not other.posX
+        );
+        if (!tooClose) break;
+    }
+
+    // Update the wrapper object (used by tryPickup for distance checks)
+    haystack.x     = x;
+    haystack.z     = z;
+
+    // Update the actual MyHaystack instance (used for rendering)
+    haystack.instance.posX   = x;
+    haystack.instance.posZ   = z;
+    haystack.instance.angleY = Math.random() * Math.PI * 2;
   }
 }
