@@ -2,6 +2,7 @@ import { CGFobject, CGFappearance, CGFtexture, CGFshader } from "../../lib/CGF.j
 import { MyCylinder } from "./MyCylinder.js";
 import { MyHorse } from "./MyHorse.js";
 import { MyDonut } from "./MyDonut.js";
+import { MyHaystack } from "./MyHaystack.js";
 
 /**
  * Wagon: 
@@ -74,6 +75,22 @@ export class MyWagon extends CGFobject {
 
             new MyDonut(this.scene, 6, 1, 16, 8, 6.5, 24, -45.5, Math.PI / 4, 0, 0),
         ]
+
+        const MAX_HAYSTACKS = 6;
+        this.haystacks = [];
+        for (let i = 0; i < MAX_HAYSTACKS; i++) {
+            const col = i % 3;
+            const horizontal = col == 2;
+
+            const stack = Math.floor(i/3);
+            const scale = 5 - stack/2;
+            const x = horizontal ? -6 : 0.5 + col * 12;
+            const y = stack * 10 + 5;
+            const z = horizontal ? 6 : 10;
+            const angY = horizontal ? Math.PI / 2 : 0;
+
+            this.haystacks.push(new MyHaystack(this.scene, x, y, z, 0, angY, Math.PI / 2, scale, false));
+        }
     }
 
     initMat() {
@@ -148,6 +165,13 @@ export class MyWagon extends CGFobject {
         }
 
         this.horse.display();
+
+        for (let i = 0; i < this.haystacks.length; i++) {
+            if (i < this.haystackNr) {
+                this.haystacks[i].display();
+            }
+        }
+
         this.scene.popMatrix();
     }
 

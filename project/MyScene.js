@@ -231,7 +231,7 @@ export class MyScene extends CGFscene {
       0.6,           // wider FOV for landscape feel
       0.1,
       20000,
-      vec3.fromValues(0, 5, 20),
+      vec3.fromValues(0, 200, 500),
       vec3.fromValues(0, 2, 0)
     );
   }
