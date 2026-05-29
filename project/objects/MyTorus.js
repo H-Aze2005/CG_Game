@@ -47,8 +47,8 @@ export class MyTorus extends CGFobject {
             for (let j = 0; j < slices; j++) {
                 const a = i * (slices + 1) + j;
                 const b = a + (slices + 1);
-                this.indices.push(a, b, a + 1);
-                this.indices.push(b, b + 1, a + 1);
+                this.indices.push(a, a + 1, b);
+                this.indices.push(b, a + 1, b + 1);
             }
         }
 

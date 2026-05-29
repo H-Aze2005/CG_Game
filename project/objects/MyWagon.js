@@ -30,7 +30,7 @@ export class MyWagon extends CGFobject {
     }
 
     move(deltaAngle, forward) {
-        const speed = 0.05;
+        const speed = 0.1;
 
         this.angY += deltaAngle * this.dt;
         this.posX += forward * -Math.sin(this.angY) * speed * this.dt;

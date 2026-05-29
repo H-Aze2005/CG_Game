@@ -64,7 +64,7 @@ export class MyScene extends CGFscene {
     this.grass = new MyGrass(this, this.grassCount, this.seed, this.terrainRadius);
     this.wagon = new MyWagon(this, 0, 0, 150, 0);
     
-    this.deliveryCircle = new MyDeliveryCircle(this);
+    this.deliveryCircle = new MyDeliveryCircle(this, -5, -1, 40, 40);
 
     // GUI-controlled flags
     this.displayAxis = false;
@@ -76,7 +76,7 @@ export class MyScene extends CGFscene {
 
     // Stats
     this.score = 0;
-    this.maxHealth = 100;
+    this.maxHealth = 20;
     this.health = this.maxHealth;
     this.haystacksDelivered = 0;
     this.healthTickMs = 0;
@@ -96,13 +96,20 @@ export class MyScene extends CGFscene {
   }
 
   pickupHaystack() {
-    this.health += 5;
     this.carriedHaystacks++;
     this.wagon.haystackNr++;
   }
 
   leaveHaystack() {
     if (this.carriedHaystacks <= 0) {
+      return false;
+    }
+
+    if (!this.deliveryCircle.isWagonInZone(this.wagon.posX, this.wagon.posZ)) {
+      return false;
+    }
+
+    if (!this.deliveryCircle.receiveHaystack()) {
       return false;
     }
 
@@ -115,41 +122,35 @@ export class MyScene extends CGFscene {
   }
 
   checkKeys() {
-    var text="Keys pressed: ";
     var keysPressed=false;
 
     // Movement
     if (this.gui.isKeyPressed("KeyA")) {
       this.wagon.move(0.001, 0);
-      text+=" A ";
       keysPressed=true;
     }
 
     if (this.gui.isKeyPressed("KeyS")) {
       this.wagon.move(0, -1);
-      text+=" S ";
       keysPressed=true;
     }
 
     if (this.gui.isKeyPressed("KeyD")) {
       this.wagon.move(-0.001, 0);
-      text+=" D ";
       keysPressed=true;
     }
 
     if (this.gui.isKeyPressed("KeyW")) {
       this.wagon.move(0, 1);
-      text+=" W ";
       keysPressed=true;
     }
 
     // Hale
     const pickupPressed = this.gui.isKeyPressed("KeyP");
     if (pickupPressed && !this.prevPickupKey) {
-      if (this.haystacks.tryPickup(vec3.fromValues(this.wagon.posX, this.wagon.posY, this.wagon.posZ))) {
+      if (this.carriedHaystacks < 6 && this.haystacks.tryPickup(vec3.fromValues(this.wagon.posX, this.wagon.posY, this.wagon.posZ))) {
         this.pickupHaystack();
       }
-      text+=" P ";
       keysPressed=true;
     }
     this.prevPickupKey = pickupPressed;
@@ -157,14 +158,10 @@ export class MyScene extends CGFscene {
     const leavePressed = this.gui.isKeyPressed("KeyL");
     if (leavePressed && !this.prevLeaveKey) {
       if (this.leaveHaystack()) {
-        text+=" L ";
         keysPressed=true;
       }
     }
     this.prevLeaveKey = leavePressed;
-
-    if (keysPressed)
-      console.log(text);
   }
 
   rebuildGround() {
@@ -314,6 +311,9 @@ export class MyScene extends CGFscene {
       this.camera.setTarget(vec3.fromValues(this.wagon.posX, this.wagon.posY, this.wagon.posZ));
     }
 
+    const inZone = this.deliveryCircle.isWagonInZone(this.wagon.posX, this.wagon.posZ);
+    this.deliveryCircle.setActive(inZone);
+
     this.checkKeys();
   }
 
@@ -324,6 +324,11 @@ export class MyScene extends CGFscene {
     this.healthTickMs = 0;
     this.lastUpdateTime = timeMs;
     this.carriedHaystacks = 0;
+    this.deliveryCircle.deliveredCount = 0;
+    this.wagon.haystackNr = 0;
+    this.wagon.posX = 0;
+    this.wagon.posZ = 150;
+    this.wagon.angY = 0;
     this.gameState = "playing";
   }
 
