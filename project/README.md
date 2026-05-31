@@ -16,7 +16,7 @@
 
 A spring prairie survival game built with WebCGF/WebGL. The player drives a covered wagon across a rolling prairie landscape, collecting hay bales scattered across the fields and delivering them to the barn before health points run out. The scene features a procedurally generated terrain with subtle rolling hills, a cloudy animated sky, dense and dry grass patches, wildflowers, rocks, trees, and a fully textured barn with silos. The score is the total number of seconds the player survives.
 
-![Overall scene overview — wide-angle shot showing the full spring prairie with sky dome, rolling terrain, barn, flowers, grass, and scattered rocks](screenshots/project-t03g02-1.png)
+![Overall scene overview — wide-angle shot showing the full spring prairie with sky dome, rolling terrain, barn, flowers, grass, and scattered rocks](screenshots/project-t03-g02-1.png)
 
 ---
 
@@ -72,9 +72,9 @@ Camera is controlled via mouse drag (orbit) and scroll wheel (zoom), provided by
 - **Rock collision damage** — Wagon takes a random HP hit (5–15) on collision with a rock; collision detected via distance threshold between object centres
 - **Game states** — Loading screen (press Enter), active gameplay, game-over screen showing final score (press Enter to restart)
 
-![Flowers, rocks, and floor detail — close-up showing PBR rock textures, wildflowers, grass blades, and soil patches](screenshots/project-t03g02-2.png)
+![Flowers, rocks, and floor detail — close-up showing PBR rock textures, wildflowers, grass blades, and soil patches](screenshots/project-t03-g02-6.png)
 
-![Wagon close-up — showing cloth cover, wooden planks, spoked wheels, front tongue, and horse OBJ model with saddle](screenshots/project-t03g02-3.png)
+![Wagon close-up — showing cloth cover, wooden planks, spoked wheels, front tongue, and horse OBJ model with saddle](screenshots/project-t03-g02-4.png)
 
 #### Advanced / Bonus Features
 
@@ -85,9 +85,9 @@ Camera is controlled via mouse drag (orbit) and scroll wheel (zoom), provided by
 - **Seeded deterministic generation** — All procedural placement (rocks, flowers, grass, trees) uses a seeded random number generator; changing the seed in the GUI rebuilds the scene deterministically
 - **Trees** — Oak and pine trees (seeded 50/50 split) with variable scale; oak trees have cylinder trunk, branching structure, and sphere foliage clusters
 
-![Shader animation — animated GIF showing wind effect on grass blades and bouncing haystack arrows](screenshots/project-t03g02-4.gif)
+![Shader animation — animated GIF showing wind effect on grass blades and bouncing haystack arrows](screenshots/project-t03-g02-8.gif)
 
-![Gameplay UI — DAT.gui panel showing health bar, score, delivered haystacks counter, and FPS; delivery circle changes colour as wagon enters the zone](screenshots/project-t03g02-5.png)
+![Gameplay UI — DAT.gui panel showing health bar, score, delivered haystacks counter, and FPS; delivery circle changes colour as wagon enters the zone](screenshots/project-t03-g02-9.png)
 
 ---
 
