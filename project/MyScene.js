@@ -144,7 +144,6 @@ export class MyScene extends CGFscene {
     this.carriedHaystacks--;
     this.wagon.haystackNr--;
     this.haystacksDelivered++;
-    this.score += 5;
     this.health = Math.min(100, this.health + 10);
     return true;
   }
