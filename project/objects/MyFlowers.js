@@ -62,13 +62,15 @@ export class MyFlowers extends CGFobject {
                 ? this.scene.ground.isNearPath(x, z, this.pathClearance)
                 : false;
 
-            if (!onPath) {
-                return {
-                    x,
-                    y: this.sampleGroundHeight(x, z),
-                    z,
-                };
-            }
+            
+            if (onPath) continue;
+            if (this.scene.isPositionClear && !this.scene.isPositionClear(x, z)) continue;
+
+            return {
+                x,
+                y: this.sampleGroundHeight(x, z),
+                z,
+            };
         }
 
         return {

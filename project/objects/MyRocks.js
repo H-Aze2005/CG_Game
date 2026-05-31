@@ -156,9 +156,9 @@ export class MyRocks extends CGFobject {
         this.rockCount = rockCount;
         this.pathSeed = pathSeed;
         this.scatterRadius = terrainRadius * 0.95;
-        this.minScale = 0.25;
-        this.maxScale = 4.2;
-        this.pathClearance = 5;
+        this.minScale = 2.0;
+        this.maxScale = 10.0;
+        this.pathClearance = 6;
         this.maxPlacementTries = 50;
         this.rockBaseY = 0.5;
         this.textureSets = this.initTextureSets();
@@ -221,9 +221,10 @@ export class MyRocks extends CGFobject {
                 ? this.scene.ground.isNearPath(x, z, this.pathClearance)
                 : false;
 
-            if (!onPath) {
-                return { x, z };
-            }
+            if (onPath) continue;
+            if (this.scene.isPositionClear && !this.scene.isPositionClear(x, z)) continue;
+
+            return { x, z };
         }
 
         return { x, z };

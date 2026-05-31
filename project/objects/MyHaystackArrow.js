@@ -49,6 +49,9 @@ export class MyHaystackArrow extends CGFobject {
         this.stripeNr = 3;
         this.shrinkFactor = 0.7;
 
+        this.worldX = 0;
+        this.worldZ = 0;
+
         this.tail = new MyHaystackArrowTail(scene, this.height, this.width, this.stripeNr, this.shrinkFactor, this.depth);
 
         this.initBuffers();
@@ -57,7 +60,10 @@ export class MyHaystackArrow extends CGFobject {
 
 
     initMat() {
-        this.arrowTexAlbedo = new CGFtexture(this.scene, 'textures/haystack/arrow_albedo.png');
+        if (!MyHaystackArrow.sharedArrowTex) {
+            MyHaystackArrow.sharedArrowTex = new CGFtexture(this.scene, 'textures/haystack/arrow_albedo.png');
+        }
+        this.arrowTexAlbedo = MyHaystackArrow.sharedArrowTex;
 
         this.arrowMat = new CGFappearance(this.scene);
         this.arrowMat.setAmbient(1, 1, 1, 1);
@@ -178,8 +184,8 @@ export class MyHaystackArrow extends CGFobject {
 
         const camPos = this.scene.camera.position;
 
-        const dx = camPos[0] - this.posX;
-        const dz = camPos[2] - this.posZ;
+        const dx = camPos[0] - this.worldX;
+        const dz = camPos[2] - this.worldZ;
 
         const angleY = Math.atan2(dx, dz) - Math.PI / 2;
         this.scene.rotate(angleY, 0, 1, 0);

@@ -47,6 +47,7 @@ export class MyScene extends CGFscene {
     this.skyDome = new MySkyDome(this);
     this.cloudLayer = new MyCloudLayer(this, this.seed);
     this.ground = new MyGround(this, this.terrainRadius, 256, 96, this.seed);
+    this.deliveryCircle = new MyDeliveryCircle(this, -5, -1, 40, 40);
     this.haystacks = new MyHaystacks(this, {
       count: this.haystackCount,
       pickupRadius: 150,
@@ -64,7 +65,6 @@ export class MyScene extends CGFscene {
     this.grass = new MyGrass(this, this.grassCount, this.seed, this.terrainRadius);
     this.wagon = new MyWagon(this, 0, 0, 150, 0);
     
-    this.deliveryCircle = new MyDeliveryCircle(this, -5, -1, 40, 40);
 
     this.staticHitboxes = [
       { type: "aabb", x: -5,  z: -83,   hw: 60,   hd: 75   },
@@ -103,6 +103,26 @@ export class MyScene extends CGFscene {
     this.setUpdatePeriod(50);
   }
 
+  isPositionClear(x, z) {
+    // Barn exclusion
+    const barnCX = -5, barnCZ = -8, barnRadius = 120;
+    const dBarnX = x - barnCX, dBarnZ = z - barnCZ;
+    if (dBarnX * dBarnX + dBarnZ * dBarnZ < barnRadius * barnRadius) return false;
+
+    // Delivery circle exclusion
+    const dc = this.deliveryCircle;
+    const dDcX = x - dc.cx, dDcZ = z - dc.cz;
+    const dcClearance = dc.radius + 30; // extra buffer beyond the ring
+    if (dDcX * dDcX + dDcZ * dDcZ < dcClearance * dcClearance) return false;
+
+    // Wagon spawn exclusion — matches resetGameState: posX=0, posZ=150
+    const spawnX = 0, spawnZ = 150, spawnRadius = 100;
+    const dSpawnX = x - spawnX, dSpawnZ = z - spawnZ;
+    if (dSpawnX * dSpawnX + dSpawnZ * dSpawnZ < spawnRadius * spawnRadius) return false;
+
+    return true;
+}
+
   pickupHaystack() {
     this.carriedHaystacks++;
     this.wagon.haystackNr++;
@@ -124,7 +144,6 @@ export class MyScene extends CGFscene {
     this.carriedHaystacks--;
     this.wagon.haystackNr--;
     this.haystacksDelivered++;
-    this.score += 5;
     this.health = Math.min(100, this.health + 10);
     return true;
   }
@@ -316,6 +335,21 @@ export class MyScene extends CGFscene {
     this.grass.update(t / 1000);
     this.deliveryCircle.update(t / 1000);
     this.wagon.update(delta);
+
+    // Temporarily apply tentative position for collision test
+    const prevX = this.wagon.posX;
+    const prevZ = this.wagon.posZ;
+    this.wagon.posX = this.wagon.tentativeX;
+    this.wagon.posZ = this.wagon.tentativeZ;
+
+    if (this.wouldCollide()) {
+        this.wagon.posX = prevX;
+        this.wagon.posZ = prevZ;
+        this.wagon.revertMove();
+        this.onWagonCollision();
+    } else {
+        this.wagon.commitMove();
+    }
 
     if (this.collisionCooldown > 0) this.collisionCooldown -= delta;
 

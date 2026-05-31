@@ -52,8 +52,11 @@ export class MyFlower extends CGFobject {
         this.flowersShader = MyFlower.sharedFlowersShader;
 
         // --- STEM MATERIAL ---
-        this.stemAlbedo = new CGFtexture(this.scene, 'textures/flower/flower-stem_albedo.png');
-        
+        if (!MyFlower.sharedStemTex) {
+            MyFlower.sharedStemTex = new CGFtexture(this.scene, 'textures/flower/flower-stem_albedo.png');
+        }
+        this.stemAlbedo = MyFlower.sharedStemTex;
+
         this.stemMat = new CGFappearance(this.scene);
         this.stemMat.setAmbient(1, 1, 1, 1);
         this.stemMat.setDiffuse(1, 1, 1, 1);
@@ -63,11 +66,15 @@ export class MyFlower extends CGFobject {
         this.stemMat.setTextureWrap('REPEAT', 'REPEAT');
 
         // --- PISTIL MATERIAL ---
-        const pistilTextures = [
-            'textures/flower/flower-pistil-yellow_albedo.png',
-            'textures/flower/flower-pistil-orange_albedo.png',
-        ];
-        this.pistilAlbedo = new CGFtexture(this.scene, pistilTextures[pistilColor]);
+        if (!MyFlower.sharedPistilTex) MyFlower.sharedPistilTex = {};
+        if (!MyFlower.sharedPistilTex[pistilColor]) {
+            const pistilTextures = [
+                'textures/flower/flower-pistil-yellow_albedo.png',
+                'textures/flower/flower-pistil-orange_albedo.png',
+            ];
+            MyFlower.sharedPistilTex[pistilColor] = new CGFtexture(this.scene, pistilTextures[pistilColor]);
+        }
+        this.pistilAlbedo = MyFlower.sharedPistilTex[pistilColor];
 
         this.pistilMat = new CGFappearance(this.scene);
         this.pistilMat.setAmbient(1, 1, 1, 1);
@@ -78,12 +85,17 @@ export class MyFlower extends CGFobject {
         this.pistilMat.setTextureWrap('REPEAT', 'REPEAT');
 
         // --- PETAL MATERIAL ---
-        const petalTextures = [
-            'textures/flower/flower-petal-white_albedo.png',
-            'textures/flower/flower-petal-pink_albedo.png',
-            'textures/flower/flower-petal-blue_albedo.png'
-        ];
-        this.petalAlbedo = new CGFtexture(this.scene, petalTextures[petalColor]);
+        if (!MyFlower.sharedPetalTex) MyFlower.sharedPetalTex = {};
+        if (!MyFlower.sharedPetalTex[petalColor]) {
+            const petalTextures = [
+                'textures/flower/flower-petal-white_albedo.png',
+                'textures/flower/flower-petal-pink_albedo.png',
+                'textures/flower/flower-petal-blue_albedo.png',
+            ];
+            MyFlower.sharedPetalTex[petalColor] = new CGFtexture(this.scene, petalTextures[petalColor]);
+        }
+        this.petalAlbedo = MyFlower.sharedPetalTex[petalColor];
+
 
         this.petalsMat = new CGFappearance(this.scene);
         this.petalsMat.setAmbient(1, 1, 1, 1);
@@ -94,7 +106,10 @@ export class MyFlower extends CGFobject {
         this.petalsMat.setTextureWrap('REPEAT', 'REPEAT');
 
         // --- LEAF MATERIAL ---
-        this.leafAlbedo = new CGFtexture(this.scene, 'textures/flower/flower-leaf_albedo.png');
+        if (!MyFlower.sharedLeafTex) {
+            MyFlower.sharedLeafTex = new CGFtexture(this.scene, 'textures/flower/flower-leaf_albedo.png');
+        }
+        this.leafAlbedo = MyFlower.sharedLeafTex;
 
         this.leafMat = new CGFappearance(this.scene);
         this.leafMat.setAmbient(1, 1, 1, 1);

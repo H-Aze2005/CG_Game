@@ -64,9 +64,10 @@ export class MyHaystacks extends CGFobject {
         ? this.scene.ground.isNearPath(x, z, this.pathClearance)
         : false;
 
-      if (!onPath) {
-        return { x, z };
-      }
+      if (onPath) continue;
+      if (this.scene.isPositionClear && !this.scene.isPositionClear(x, z)) continue;
+
+      return { x, z };
     }
 
     return { x, z };
@@ -153,7 +154,11 @@ export class MyHaystacks extends CGFobject {
             other !== haystack &&
             Math.hypot(other.x - x, other.z - z) < MIN_SPACING  // fix: other.x not other.posX
         );
-        if (!tooClose) break;
+
+        if (tooClose) continue;
+        if (this.scene.isPositionClear && !this.scene.isPositionClear(x, z)) continue;
+
+        break;
     }
 
     // Update the wrapper object (used by tryPickup for distance checks)
@@ -161,8 +166,10 @@ export class MyHaystacks extends CGFobject {
     haystack.z     = z;
 
     // Update the actual MyHaystack instance (used for rendering)
-    haystack.instance.posX   = x;
-    haystack.instance.posZ   = z;
+    haystack.instance.posX = x;
+    haystack.instance.posZ = z;
+    haystack.instance.arrow.worldX = x;
+    haystack.instance.arrow.worldZ = z;
     haystack.instance.angleY = Math.random() * Math.PI * 2;
   }
 }
