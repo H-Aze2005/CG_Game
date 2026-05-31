@@ -156,9 +156,9 @@ export class MyRocks extends CGFobject {
         this.rockCount = rockCount;
         this.pathSeed = pathSeed;
         this.scatterRadius = terrainRadius * 0.95;
-        this.minScale = 0.25;
-        this.maxScale = 4.2;
-        this.pathClearance = 5;
+        this.minScale = 2.0;
+        this.maxScale = 10.0;
+        this.pathClearance = 6;
         this.maxPlacementTries = 50;
         this.rockBaseY = 0.5;
         this.textureSets = this.initTextureSets();

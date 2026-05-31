@@ -166,8 +166,10 @@ export class MyHaystacks extends CGFobject {
     haystack.z     = z;
 
     // Update the actual MyHaystack instance (used for rendering)
-    haystack.instance.posX   = x;
-    haystack.instance.posZ   = z;
+    haystack.instance.posX = x;
+    haystack.instance.posZ = z;
+    haystack.instance.arrow.worldX = x;
+    haystack.instance.arrow.worldZ = z;
     haystack.instance.angleY = Math.random() * Math.PI * 2;
   }
 }
