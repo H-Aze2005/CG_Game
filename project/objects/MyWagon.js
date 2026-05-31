@@ -25,6 +25,21 @@ export class MyWagon extends CGFobject {
         this.initMat();
     }
 
+    getHitbox() {
+        
+        const centerX = this.posX + 6.5 * Math.cos(this.angY);
+        const centerZ = this.posZ + 6.5 * Math.sin(this.angY);
+
+        const hitboxes = [
+            { cx: centerX - 50 * Math.sin(this.angY), cz: centerZ - 50 * Math.cos(this.angY), radius: 10 }, // horse head
+            { cx: centerX - 30 * Math.sin(this.angY), cz: centerZ - 30 * Math.cos(this.angY), radius: 10 }, // horse body
+            { cx: centerX +  0 * Math.sin(this.angY), cz: centerZ +  0 * Math.cos(this.angY), radius: 20 }, // main body front
+            { cx: centerX + 25 * Math.sin(this.angY), cz: centerZ + 25 * Math.cos(this.angY), radius: 20 }, // main body back
+        ];
+
+        return hitboxes;
+    }
+
     update(delta) {
         this.dt = delta;
     }
@@ -33,10 +48,19 @@ export class MyWagon extends CGFobject {
         const speed = 0.1;
 
         this.angY += deltaAngle * this.dt;
-        this.posX += forward * -Math.sin(this.angY) * speed * this.dt;
-        this.posZ += forward * -Math.cos(this.angY) * speed * this.dt;
 
-        this.wheelSpin += forward * speed * this.dt / 8;
+        const newX = this.posX + forward * -Math.sin(this.angY) * speed * this.dt;
+        const newZ = this.posZ + forward * -Math.cos(this.angY) * speed * this.dt;
+
+        const prevX = this.posX, prevZ = this.posZ;
+        this.posX = newX; this.posZ = newZ;
+
+        if (this.scene.wouldCollide()) {
+            this.posX = prevX; this.posZ = prevZ;
+            this.scene.onWagonCollision();
+        } else {
+            this.wheelSpin += forward * speed * this.dt / 8;
+        }
     }
 
     initBuffers() {
@@ -75,6 +99,11 @@ export class MyWagon extends CGFobject {
 
             new MyDonut(this.scene, 6, 1, 16, 8, 6.5, 24, -45.5, Math.PI / 4, 0, 0),
         ]
+
+        this.temp1 = new MyCylinder(this.scene, 30, 10, 6.5, 0, -50);
+        this.temp2 = new MyCylinder(this.scene, 30, 10, 6.5, 0, -30);
+        this.temp3 = new MyCylinder(this.scene, 30, 20, 6.5, 0, 0);
+        this.temp4 = new MyCylinder(this.scene, 30, 20, 6.5, 0, 25);
 
         const MAX_HAYSTACKS = 6;
         this.haystacks = [];
@@ -128,6 +157,11 @@ export class MyWagon extends CGFobject {
         this.scene.rotate(this.angX, 1, 0, 0);
         this.scene.rotate(this.angY, 0, 1, 0);
         this.scene.rotate(this.angZ, 0, 0, 1);
+
+        this.temp1.display();
+        this.temp2.display();
+        this.temp3.display();
+        this.temp4.display();
 
         this.scene.setActiveShader(this.planksShader);
 

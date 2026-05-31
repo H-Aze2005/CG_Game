@@ -67,6 +67,17 @@ export class MyTrees extends CGFobject {
         return this.scene.ground?.getHeightAt ? this.scene.ground.getHeightAt(x, z) : 0.0;
     }
 
+    getHitboxes() {
+        return this.trees.map(tree => {
+            const trunkRadius = (tree.scale ?? 1.0) * 5.0;
+            return {
+                cx: tree.posX ?? tree.x ?? 0,
+                cz: tree.posZ ?? tree.z ?? 0,
+                radius: trunkRadius,
+            };
+        });
+    }
+
     display() {
         if (!this.trees.length) {
             return;
