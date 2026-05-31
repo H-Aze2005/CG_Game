@@ -154,7 +154,11 @@ export class MyHaystacks extends CGFobject {
             other !== haystack &&
             Math.hypot(other.x - x, other.z - z) < MIN_SPACING  // fix: other.x not other.posX
         );
-        if (!tooClose) break;
+
+        if (tooClose) continue;
+        if (this.scene.isPositionClear && !this.scene.isPositionClear(x, z)) continue;
+
+        break;
     }
 
     // Update the wrapper object (used by tryPickup for distance checks)

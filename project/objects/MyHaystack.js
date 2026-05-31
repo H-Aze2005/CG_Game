@@ -182,6 +182,10 @@ export class MyHaystack extends CGFobject {
         this.scene.rotate(this.angleX, 1, 0, 0);
         this.scene.rotate(this.angleY, 0, 1, 0);
         this.scene.rotate(this.angleZ, 0, 0, 1);
+
+        this.arrow.worldX = this.posX;
+        this.arrow.worldZ = this.posZ;
+
         this.arrow.display();
         this.scene.popMatrix();
     }
