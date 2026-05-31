@@ -255,6 +255,14 @@ export class MyRocks extends CGFobject {
         return groundHeight + scale * 0.18;
     }
 
+    getHitboxes() {
+        return this.rocks.map(rock => ({
+            cx: rock.x,
+            cz: rock.z,
+            radius: rock.scale * 1.1,
+        }));
+    }
+
     display() {
         if (!this.rocks.length) {
             return;

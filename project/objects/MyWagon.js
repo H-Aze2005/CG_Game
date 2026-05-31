@@ -25,6 +25,21 @@ export class MyWagon extends CGFobject {
         this.initMat();
     }
 
+    getHitbox() {
+        
+        const centerX = this.posX + 6.5 * Math.cos(this.angY);
+        const centerZ = this.posZ + 6.5 * Math.sin(this.angY);
+
+        const hitboxes = [
+            { cx: centerX - 50 * Math.sin(this.angY), cz: centerZ - 50 * Math.cos(this.angY), radius: 10 }, // horse head
+            { cx: centerX - 30 * Math.sin(this.angY), cz: centerZ - 30 * Math.cos(this.angY), radius: 10 }, // horse body
+            { cx: centerX +  0 * Math.sin(this.angY), cz: centerZ +  0 * Math.cos(this.angY), radius: 20 }, // main body front
+            { cx: centerX + 25 * Math.sin(this.angY), cz: centerZ + 25 * Math.cos(this.angY), radius: 20 }, // main body back
+        ];
+
+        return hitboxes;
+    }
+
     update(delta) {
         this.dt = delta;
     }
@@ -32,11 +47,18 @@ export class MyWagon extends CGFobject {
     move(deltaAngle, forward) {
         const speed = 0.1;
 
+        const prevX = this.posX, prevZ = this.posZ, prevAngY = this.angY;
+
         this.angY += deltaAngle * this.dt;
         this.posX += forward * -Math.sin(this.angY) * speed * this.dt;
         this.posZ += forward * -Math.cos(this.angY) * speed * this.dt;
 
-        this.wheelSpin += forward * speed * this.dt / 8;
+        if (this.scene.wouldCollide()) {
+            this.posX = prevX; this.posZ = prevZ; this.angY = prevAngY;
+            this.scene.onWagonCollision();
+        } else {
+            this.wheelSpin += forward * speed * this.dt / 8;
+        }
     }
 
     initBuffers() {

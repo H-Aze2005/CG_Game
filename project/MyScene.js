@@ -66,6 +66,14 @@ export class MyScene extends CGFscene {
     
     this.deliveryCircle = new MyDeliveryCircle(this, -5, -1, 40, 40);
 
+    this.staticHitboxes = [
+      { type: "aabb", x: -5,  z: -83,   hw: 60,   hd: 75   },
+      { type: "aabb", x: -95, z: -90.5, hw: 30,   hd: 37.5 },
+      { type: "circle", cx: 70, cz: -30.5, radius: 15 },
+      { type: "circle", cx: 70, cz: -75.5, radius: 15 },
+    ];
+    this.collisionCooldown = 0;
+
     // GUI-controlled flags
     this.displayAxis = false;
     this.displayNormals = false;
@@ -119,6 +127,39 @@ export class MyScene extends CGFscene {
     this.score += 5;
     this.health = Math.min(100, this.health + 10);
     return true;
+  }
+
+  wouldCollide() {
+    const wBoxes = this.wagon.getHitbox();
+
+    const circleHits = (h) => {
+      for (const w of wBoxes) {
+        const dx = w.cx - h.cx, dz = w.cz - h.cz;
+        if (dx * dx + dz * dz < (w.radius + h.radius) * (w.radius + h.radius)) return true;
+      }
+      return false;
+    };
+
+    const aabbHits = (h) => {
+      for (const w of wBoxes) {
+        if (Math.abs(w.cx - h.x) < h.hw + w.radius && Math.abs(w.cz - h.z) < h.hd + w.radius) return true;
+      }
+      return false;
+    };
+
+    for (const h of this.trees.getHitboxes()) { if (circleHits(h)) return true; }
+    for (const h of this.rocks.getHitboxes())  { if (circleHits(h)) return true; }
+    for (const h of this.staticHitboxes) {
+      if (h.type === "aabb" ? aabbHits(h) : circleHits(h)) return true;
+    }
+
+    return false;
+  }
+
+  onWagonCollision() {
+    if (this.collisionCooldown > 0) return;
+    this.health = Math.max(0, this.health - 10);
+    this.collisionCooldown = 1000;
   }
 
   checkKeys() {
@@ -276,6 +317,8 @@ export class MyScene extends CGFscene {
     this.deliveryCircle.update(t / 1000);
     this.wagon.update(delta);
 
+    if (this.collisionCooldown > 0) this.collisionCooldown -= delta;
+
     if (this.cameraMode === "Trailing Wagon") {
       const distance = 180;
       const height = 75;
@@ -325,6 +368,7 @@ export class MyScene extends CGFscene {
     this.lastUpdateTime = timeMs;
     this.carriedHaystacks = 0;
     this.deliveryCircle.deliveredCount = 0;
+    this.collisionCooldown = 0;
     this.wagon.haystackNr = 0;
     this.wagon.posX = 0;
     this.wagon.posZ = 150;
