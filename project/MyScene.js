@@ -337,6 +337,21 @@ export class MyScene extends CGFscene {
     this.deliveryCircle.update(t / 1000);
     this.wagon.update(delta);
 
+    // Temporarily apply tentative position for collision test
+    const prevX = this.wagon.posX;
+    const prevZ = this.wagon.posZ;
+    this.wagon.posX = this.wagon.tentativeX;
+    this.wagon.posZ = this.wagon.tentativeZ;
+
+    if (this.wouldCollide()) {
+        this.wagon.posX = prevX;
+        this.wagon.posZ = prevZ;
+        this.wagon.revertMove();
+        this.onWagonCollision();
+    } else {
+        this.wagon.commitMove();
+    }
+
     if (this.collisionCooldown > 0) this.collisionCooldown -= delta;
 
     if (this.cameraMode === "Trailing Wagon") {

@@ -20,6 +20,10 @@ export class MyWagon extends CGFobject {
         this.haystackNr = haystackNr ?? 1;
 
         this.wheelSpin = 0;
+        this.velocity = 0;
+        this.maxVelocity = 1.0;
+        this.acceleration = 0.001;
+        this.friction = 0.70;
 
         this.initBuffers();
         this.initMat();
@@ -42,22 +46,37 @@ export class MyWagon extends CGFobject {
 
     update(delta) {
         this.dt = delta;
+
+        // Friction slows velocity
+        this.velocity *= this.friction;
+        if (Math.abs(this.velocity) < 0.001) this.velocity = 0;
+
+        // Compute tentative new position but don't apply yet
+        this.tentativeX = this.posX + -Math.sin(this.angY) * this.velocity * this.dt;
+        this.tentativeZ = this.posZ + -Math.cos(this.angY) * this.velocity * this.dt;
+
+        this.wheelSpin += this.velocity * this.dt / 8;
     }
 
-    move(deltaAngle, forward) {
-        const speed = 0.1;
+    commitMove() {
+        this.posX = this.tentativeX;
+        this.posZ = this.tentativeZ;
+    }
 
-        const prevX = this.posX, prevZ = this.posZ, prevAngY = this.angY;
+    revertMove() {
+        // Discard tentative move and kill velocity so we don't keep pushing
+        this.tentativeX = this.posX;
+        this.tentativeZ = this.posZ;
+        this.velocity *= -0.3; // small bounce-back feels more natural than hard stop
+    }
 
+    move(deltaAngle, throttle) {
         this.angY += deltaAngle * this.dt;
-        this.posX += forward * -Math.sin(this.angY) * speed * this.dt;
-        this.posZ += forward * -Math.cos(this.angY) * speed * this.dt;
 
-        if (this.scene.wouldCollide()) {
-            this.posX = prevX; this.posZ = prevZ; this.angY = prevAngY;
-            this.scene.onWagonCollision();
-        } else {
-            this.wheelSpin += forward * speed * this.dt / 8;
+        // Throttle accelerates/decelerates velocity
+        if (throttle !== 0) {
+            this.velocity += throttle * this.acceleration * this.dt;
+            this.velocity = Math.max(-this.maxVelocity, Math.min(this.maxVelocity, this.velocity));
         }
     }
 
