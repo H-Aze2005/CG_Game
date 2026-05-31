@@ -47,6 +47,7 @@ export class MyScene extends CGFscene {
     this.skyDome = new MySkyDome(this);
     this.cloudLayer = new MyCloudLayer(this, this.seed);
     this.ground = new MyGround(this, this.terrainRadius, 256, 96, this.seed);
+    this.deliveryCircle = new MyDeliveryCircle(this, -5, -1, 40, 40);
     this.haystacks = new MyHaystacks(this, {
       count: this.haystackCount,
       pickupRadius: 150,
@@ -64,7 +65,6 @@ export class MyScene extends CGFscene {
     this.grass = new MyGrass(this, this.grassCount, this.seed, this.terrainRadius);
     this.wagon = new MyWagon(this, 0, 0, 150, 0);
     
-    this.deliveryCircle = new MyDeliveryCircle(this, -5, -1, 40, 40);
 
     this.staticHitboxes = [
       { type: "aabb", x: -5,  z: -83,   hw: 60,   hd: 75   },
@@ -102,6 +102,21 @@ export class MyScene extends CGFscene {
     // Enable update() callback at ~20 fps
     this.setUpdatePeriod(50);
   }
+
+  isPositionClear(x, z) {
+    // Barn exclusion
+    const barnCX = -5, barnCZ = -8, barnRadius = 120;
+    const dBarnX = x - barnCX, dBarnZ = z - barnCZ;
+    if (dBarnX * dBarnX + dBarnZ * dBarnZ < barnRadius * barnRadius) return false;
+
+    // Delivery circle exclusion
+    const dc = this.deliveryCircle;
+    const dDcX = x - dc.cx, dDcZ = z - dc.cz;
+    const dcClearance = dc.radius + 30; // extra buffer beyond the ring
+    if (dDcX * dDcX + dDcZ * dDcZ < dcClearance * dcClearance) return false;
+
+    return true;
+}
 
   pickupHaystack() {
     this.carriedHaystacks++;

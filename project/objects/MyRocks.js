@@ -221,9 +221,10 @@ export class MyRocks extends CGFobject {
                 ? this.scene.ground.isNearPath(x, z, this.pathClearance)
                 : false;
 
-            if (!onPath) {
-                return { x, z };
-            }
+            if (onPath) continue;
+            if (this.scene.isPositionClear && !this.scene.isPositionClear(x, z)) continue;
+
+            return { x, z };
         }
 
         return { x, z };
