@@ -115,6 +115,11 @@ export class MyScene extends CGFscene {
     const dcClearance = dc.radius + 30; // extra buffer beyond the ring
     if (dDcX * dDcX + dDcZ * dDcZ < dcClearance * dcClearance) return false;
 
+    // Wagon spawn exclusion — matches resetGameState: posX=0, posZ=150
+    const spawnX = 0, spawnZ = 150, spawnRadius = 100;
+    const dSpawnX = x - spawnX, dSpawnZ = z - spawnZ;
+    if (dSpawnX * dSpawnX + dSpawnZ * dSpawnZ < spawnRadius * spawnRadius) return false;
+
     return true;
 }
 
