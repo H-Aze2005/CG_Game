@@ -44,12 +44,22 @@ export class MyHaystack extends CGFobject {
     }
 
     initHayMaterials() {
-        this.texAlbedo    = new CGFtexture(this.scene, 'textures/haystack/haystack_albedo.png');
-        this.texHeight    = new CGFtexture(this.scene, 'textures/haystack/haystack_height.png');
-        this.texNormal    = new CGFtexture(this.scene, 'textures/haystack/haystack_normal-dx.png');
-        this.texRoughness = new CGFtexture(this.scene, 'textures/haystack/haystack_roughness.png');
-        this.texAO        = new CGFtexture(this.scene, 'textures/haystack/haystack_ao.png');
-        this.texMetallic  = new CGFtexture(this.scene, 'textures/haystack/haystack_metal.png');
+        if (!MyHaystack.sharedTextures) {
+            MyHaystack.sharedTextures = {
+                albedo:    new CGFtexture(this.scene, 'textures/haystack/haystack_albedo.png'),
+                height:    new CGFtexture(this.scene, 'textures/haystack/haystack_height.png'),
+                normal:    new CGFtexture(this.scene, 'textures/haystack/haystack_normal-dx.png'),
+                roughness: new CGFtexture(this.scene, 'textures/haystack/haystack_roughness.png'),
+                ao:        new CGFtexture(this.scene, 'textures/haystack/haystack_ao.png'),
+                metallic:  new CGFtexture(this.scene, 'textures/haystack/haystack_metal.png'),
+            };
+        }
+        this.texAlbedo    = MyHaystack.sharedTextures.albedo;
+        this.texHeight    = MyHaystack.sharedTextures.height;
+        this.texNormal    = MyHaystack.sharedTextures.normal;
+        this.texRoughness = MyHaystack.sharedTextures.roughness;
+        this.texAO        = MyHaystack.sharedTextures.ao;
+        this.texMetallic  = MyHaystack.sharedTextures.metallic;
 
         this.haystackMat = new CGFappearance(this.scene);
         this.haystackMat.setAmbient(1, 1, 1, 1);
@@ -70,12 +80,22 @@ export class MyHaystack extends CGFobject {
     }
 
     initStrapMaterials() {
-        this.strapTexAlbedo    = new CGFtexture(this.scene, 'textures/haystack/strap_albedo.png');
-        this.strapTexHeight    = new CGFtexture(this.scene, 'textures/haystack/strap_height.png');
-        this.strapTexNormal    = new CGFtexture(this.scene, 'textures/haystack/strap_normal-ogl.png');
-        this.strapTexRoughness = new CGFtexture(this.scene, 'textures/haystack/strap_roughness.png');
-        this.strapTexAO        = new CGFtexture(this.scene, 'textures/haystack/strap_ao.png');
-        this.strapTexMetallic  = new CGFtexture(this.scene, 'textures/haystack/strap_metallic.png');
+        if (!MyHaystack.sharedStrapTextures) {
+            MyHaystack.sharedStrapTextures = {
+                albedo:    new CGFtexture(this.scene, 'textures/haystack/strap_albedo.png'),
+                height:    new CGFtexture(this.scene, 'textures/haystack/strap_height.png'),
+                normal:    new CGFtexture(this.scene, 'textures/haystack/strap_normal-ogl.png'),
+                roughness: new CGFtexture(this.scene, 'textures/haystack/strap_roughness.png'),
+                ao:        new CGFtexture(this.scene, 'textures/haystack/strap_ao.png'),
+                metallic:  new CGFtexture(this.scene, 'textures/haystack/strap_metallic.png'),
+            };
+        }
+        this.strapTexAlbedo    = MyHaystack.sharedStrapTextures.albedo;
+        this.strapTexHeight    = MyHaystack.sharedStrapTextures.height;
+        this.strapTexNormal    = MyHaystack.sharedStrapTextures.normal;
+        this.strapTexRoughness = MyHaystack.sharedStrapTextures.roughness;
+        this.strapTexAO        = MyHaystack.sharedStrapTextures.ao;
+        this.strapTexMetallic  = MyHaystack.sharedStrapTextures.metallic;
 
         this.haystackStrapMat = new CGFappearance(this.scene);
         this.haystackStrapMat.setAmbient(1, 1, 1, 1);

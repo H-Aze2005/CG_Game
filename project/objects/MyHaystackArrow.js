@@ -60,7 +60,10 @@ export class MyHaystackArrow extends CGFobject {
 
 
     initMat() {
-        this.arrowTexAlbedo = new CGFtexture(this.scene, 'textures/haystack/arrow_albedo.png');
+        if (!MyHaystackArrow.sharedArrowTex) {
+            MyHaystackArrow.sharedArrowTex = new CGFtexture(this.scene, 'textures/haystack/arrow_albedo.png');
+        }
+        this.arrowTexAlbedo = MyHaystackArrow.sharedArrowTex;
 
         this.arrowMat = new CGFappearance(this.scene);
         this.arrowMat.setAmbient(1, 1, 1, 1);
